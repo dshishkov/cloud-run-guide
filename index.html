@@ -276,7 +276,7 @@
       <section class="doc-section" id="releases" data-search-terms="release engine rollback staging main digest wif artifact registry pubsub gcs cas journal state.json startup probe revert restore scaling">
         <h2>Immutable release engine and rollback</h2>
         <p>
-          After Terraform bootstraps the initial revision, Terraform leaves the app template and traffic to the release worker. A private release worker (<code>infrastructure/release/engine.mjs</code>) owns every image rollout, Secret Manager config bump, scaling update, and rollback through a CAS-fenced GCS journal.
+          After Terraform bootstraps the initial revision, Terraform leaves the app template and traffic to the release worker. A private release worker (<code>infrastructure/release/engine.ts</code>) owns every image rollout, Secret Manager config bump, scaling update, and rollback through a CAS-fenced GCS journal.
         </p>
 
         <div class="workbench" aria-label="Interactive release lifecycle">
@@ -600,7 +600,7 @@ cd ../analytics-infrastructure && bash demo/drill.sh</code></pre>
         </div>
       </section>
 
-      <section class="doc-section" id="serving" data-search-terms="serving documentation serve.mjs cloudflare pages access github pages dockerfile caddyfile cloud run ingress-iap healthz">
+      <section class="doc-section" id="serving" data-search-terms="serving documentation serve.ts cloudflare pages access github pages dockerfile caddyfile cloud run ingress-iap healthz">
         <h2>Serving this documentation</h2>
         <p>
           This documentation site ships as a flat, zero-build directory (<code>index.html</code>, <code>styles.css</code>, <code>app.js</code>) alongside a zero-dependency Node 24 server and a production Caddy container image.
@@ -613,7 +613,7 @@ cd ../analytics-infrastructure && bash demo/drill.sh</code></pre>
               <span class="serving-cost">Node 24, $0</span>
             </div>
             <p class="serving-desc">
-              Run <code>node serve.mjs</code> in <code>docs-site/</code> and open <code>http://127.0.0.1:4173</code>. Enforces strict <code>path.resolve</code> traversal protection, security headers (<code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: no-referrer</code>, <code>X-Frame-Options: DENY</code>), and <code>GET /healthz</code> returning <code>200 ok</code>.
+              Run <code>node serve.ts</code> in <code>docs-site/</code> and open <code>http://127.0.0.1:4173</code>. Enforces strict <code>path.resolve</code> traversal protection, security headers (<code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: no-referrer</code>, <code>X-Frame-Options: DENY</code>), and <code>GET /healthz</code> returning <code>200 ok</code>.
             </p>
           </div>
 
@@ -654,7 +654,7 @@ cd ../analytics-infrastructure && bash demo/drill.sh</code></pre>
             <button type="button" class="copy-btn" data-copy-target="cmd-serve">Copy</button>
           </div>
           <pre><code id="cmd-serve"># Local zero-dependency preview
-node serve.mjs
+node serve.ts
 
 # Build and test the production Caddy container on port 8080
 docker build -t cloud-run-kit-docs .
