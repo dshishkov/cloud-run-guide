@@ -1,458 +1,244 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /* -------------------------------------------------------------------------- */
-/* Architecture diagrams data                                                 */
+/* Diagrams                                                                   */
 /* -------------------------------------------------------------------------- */
 
 const DIAGRAMS = {
-  request: {
-    ariaLabel: "App request path architecture diagram",
-    defaultNode: "cloudrun",
-    groups: [
-      { x: 222, y: 16, w: 432, h: 246, label: "Google Cloud Project (staging or production)" },
-    ],
-    edges: [
-      { d: "M 172 132 L 242 132", label: "HTTPS", lx: 207, ly: 118, accent: true },
-      { d: "M 404 132 L 474 132", label: "JWT", lx: 439, ly: 118, accent: true },
-      { d: "M 636 132 L 704 132", label: "TLS SQL", lx: 670, ly: 118, accent: true },
-      { d: "M 555 182 L 555 208", label: "Mount", lx: 588, ly: 200, accent: false },
-    ],
-    nodes: [
-      {
-        id: "browser",
-        x: 16,
-        y: 92,
-        w: 156,
-        h: 80,
-        title: "Browser SPA",
-        sub: "React + tRPC",
-        path: "app-template/web/ & src/client.ts",
-        summary: "Serves static Vite assets and sends same-origin tRPC calls plus optional X-Organization-Id headers to the Hono server.",
-        contract: "Reads GET /api/runtime to discover active auth provider and feature flags without baking secrets into client bundles.",
-        boundary: "Untrusted browser context; never trusted for user IDs, tenant roles, or unsigned headers.",
-      },
-      {
-        id: "ingress",
-        x: 242,
-        y: 92,
-        w: 162,
-        h: 80,
-        title: "Ingress / IAP",
-        sub: "ingress-iap",
-        path: "infrastructure/modules/ingress-iap/main.tf",
-        summary: "Optional External HTTPS Load Balancer with global static IP, Google-managed TLS certificate, and zero-secret Cloud IAP.",
-        contract: "Forwards requests over a serverless NEG to Cloud Run and attaches a signed ES256 X-Goog-IAP-JWT-Assertion when IAP is enabled.",
-        boundary: "Sets Cloud Run ingress to INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER and grants roles/run.invoker only to the IAP service agent.",
-      },
-      {
-        id: "cloudrun",
-        x: 474,
-        y: 82,
-        w: 162,
-        h: 100,
-        title: "Cloud Run App",
-        sub: "Hono + Auth",
-        path: "app-template/src/app.ts, src/auth.ts, src/tenant.ts",
-        summary: "Validates mounted config via Zod, enforces centralized CSRF checks on cookie providers, verifies auth tokens, and resolves active workspace memberships.",
-        contract: "Exposes /healthz, /api/runtime, /api/auth/*, /api/webhooks/workos, and /trpc/* with private, no-store cache headers.",
-        boundary: "Runs as least-privilege <app>-runtime SA; rejects cross-origin unsafe requests and unauthorized X-Organization-Id headers with 403.",
-      },
-      {
-        id: "secret",
-        x: 474,
-        y: 208,
-        w: 162,
-        h: 40,
-        title: "Secret Manager",
-        sub: "/secrets/config.json",
-        path: "app-template/src/config.ts",
-        summary: "Mounts one immutable numeric Secret Manager version per revision as /secrets/config.json.",
-        contract: "Startup fails closed with CONFIG_VALIDATION_FAILED (no secret values logged) if schema or EXPECTED_ENVIRONMENT mismatches.",
-        boundary: "Only the per-environment <app>-runtime service account holds roles/secretmanager.secretAccessor.",
-      },
-      {
-        id: "postgres",
-        x: 704,
-        y: 92,
-        w: 160,
-        h: 80,
-        title: "Neon Postgres",
-        sub: "app_* tables",
-        path: "app-template/scripts/notes.sql",
-        summary: "Authoritative transactional store holding app_users, app_identities, app_organizations, app_memberships, revocation tables, and tenant-scoped notes.",
-        contract: "Advisory locks serialize (issuer, subject) provisioning and webhook revocations inside one ACID transaction.",
-        boundary: "Runtime queries run as a least-privilege role reconciled by db:migrate --apply --reconcile-grants.",
-      },
-    ],
-  },
-
   release: {
-    ariaLabel: "Immutable release engine architecture diagram",
+    ariaLabel: "Diagram of a release, from a push to a live app",
     defaultNode: "worker",
-    groups: [
-      { x: 228, y: 16, w: 636, h: 246, label: "Private Release Control Plane (per environment)" },
-    ],
+    groups: [{ x: 398, y: 16, w: 466, h: 246, label: "Google Cloud" }],
     edges: [
-      { d: "M 172 90 L 248 90", label: "WIF", lx: 210, ly: 76, accent: true },
-      { d: "M 408 90 L 478 90", label: "Pub/Sub", lx: 443, ly: 76, accent: true },
-      { d: "M 408 202 L 478 120", label: "Events", lx: 432, ly: 152, accent: false },
-      { d: "M 638 90 L 708 90", label: "Pin", lx: 673, ly: 76, accent: true },
-      { d: "M 558 136 L 558 176", label: "CAS", lx: 582, ly: 160, accent: true },
+      { d: "M 136 132 L 172 132", accent: true },
+      { d: "M 312 116 L 420 88", label: "image", lx: 356, ly: 88, accent: true },
+      { d: "M 312 148 L 420 190", label: "request", lx: 344, ly: 186, accent: true },
+      { d: "M 420 226 L 242 226 L 242 172", label: "result", lx: 316, ly: 246, accent: false },
+      { d: "M 580 85 L 690 118", label: "code", lx: 650, ly: 90, accent: false },
+      { d: "M 580 205 L 690 162", label: "launch", lx: 650, ly: 206, accent: true },
     ],
     nodes: [
       {
-        id: "github",
-        x: 16,
-        y: 50,
-        w: 156,
-        h: 80,
-        title: "GitHub Actions",
-        sub: "staging / main",
-        path: "infrastructure/.github/workflows/README.md",
-        summary: "Builds container images on staging push and verifies branch freshness before publishing a digest request. Main dispatches require an authorized operator.",
-        contract: "Resolves pushed tags to an immutable sha256 digest and publishes through authenticated Pub/Sub with a one-hour freshness window.",
-        boundary: "Uses short-lived Workload Identity Federation scoped strictly to owner ID, repo ID, branch, and environment.",
+        id: "push", x: 16, y: 92, w: 120, h: 80, title: "Your push", sub: "staging",
+        path: "The app's repository",
+        summary: "Pushing to the staging branch starts a release. Pushing to main only runs the checks.",
+        contract: "If you push twice quickly, the newer push wins. An older run can't replace it.",
+        boundary: "Anyone who can push to the app's staging branch can release to staging.",
       },
       {
-        id: "registry",
-        x: 248,
-        y: 50,
-        w: 160,
-        h: 80,
-        title: "Artifact Registry",
-        sub: "sha256 digest",
-        path: "infrastructure/bootstrap/README.md",
-        summary: "Stores immutable container images in the shared project repository. Production promotes the verified staging digest with zero rebuild.",
-        contract: "Cloud Run revisions always reference <region>-docker.pkg.dev/<shared>/<app>/<app>@sha256:<digest>.",
-        boundary: "Only staging WIF can push to an app repository; target Cloud Run service agents receive read-only roles/artifactregistry.reader.",
+        id: "github", x: 172, y: 92, w: 140, h: 80, title: "GitHub Actions", sub: "test, build",
+        path: ".github/workflows/build.yml",
+        summary: "Runs the integration tests, builds the container, then asks for a release and waits for the answer.",
+        contract: "The job goes green only when the release worker confirms that your version is live and its check passed.",
+        boundary: "Your code is tested and built without any access to Google Cloud. A separate job signs in, using a short-lived identity.",
       },
       {
-        id: "secnotify",
-        x: 248,
-        y: 170,
-        w: 160,
-        h: 72,
-        title: "Secret Events",
-        sub: "-config / -restore",
-        path: "infrastructure/modules/release-events/README.md",
-        summary: "Secret Manager version additions publish to -config; authorized operators publish rollbacks or scaling updates to -restore.",
-        contract: "Wrapped Pub/Sub push subscriptions authenticate to the private worker with OIDC tokens and retain dead letters for 7 days.",
-        boundary: "Only the Pub/Sub push service account holds roles/run.invoker on the private release worker.",
+        id: "registry", x: 420, y: 50, w: 160, h: 70, title: "Image storage", sub: "containers",
+        path: "Artifact Registry, set up in bootstrap",
+        summary: "Stores every container image that has been built.",
+        contract: "Releases name an image by its exact fingerprint, so what was tested is what runs.",
+        boundary: "Each app's repository can publish only that app's images.",
       },
       {
-        id: "worker",
-        x: 478,
-        y: 46,
-        w: 160,
-        h: 90,
-        title: "Release Worker",
-        sub: "engine.ts",
-        path: "infrastructure/release/engine.ts",
-        summary: "Executes anchor -> deploy -> promote (or revert) transitions, verifies staging proofs on main, and tracks the last 250 healthy (digest, version) pairs.",
-        contract: "Persists intent before mutating Cloud Run and explicitly restores desired traffic to previous if deferred startup fails.",
-        boundary: "Private Cloud Run service with no public invoker; ignores stale runs and mismatched expectedRevision restores.",
+        id: "worker", x: 420, y: 170, w: 160, h: 70, title: "Release worker", sub: "one per app",
+        path: "cloud-run-infrastructure: release",
+        summary: "Creates the new version with no traffic, switches traffic once it's ready, then checks it and reports back to GitHub.",
+        contract: "It writes down each step before taking it, so a lost connection can't leave a release half finished.",
+        boundary: "It's private. It accepts requests from the app's GitHub workflow, its settings secret and approved operators.",
       },
       {
-        id: "journal",
-        x: 478,
-        y: 176,
-        w: 160,
-        h: 66,
-        title: "GCS CAS Journal",
-        sub: "state.json",
-        path: "infrastructure/release/store.ts",
-        summary: "Single compare-and-swap object storing active pins, lease owner, pending phase, history, and staging promotion proof.",
-        contract: "Every write checks GCS generation preconditions so concurrent deliveries cannot corrupt rollout state.",
-        boundary: "Scoped per app and environment; deleting the journal is prohibited because serving drift halts automation safely.",
-      },
-      {
-        id: "targetrun",
-        x: 708,
-        y: 46,
-        w: 140,
-        h: 90,
-        title: "Cloud Run",
-        sub: "100% pinned",
-        path: "infrastructure/modules/web-app/service.tf",
-        summary: "Creates a zero-traffic candidate revision (<app>-r-<id>), then shifts 100% of traffic by name once it reports Ready. At zero minimum instances, the first container may start only at promotion.",
-        contract: "Before listening, the app validates config with Zod and checks SELECT access to its required Postgres tables; normal /healthz skips DB queries.",
-        boundary: "Terraform sets ignore_changes = [template, traffic] so infrastructure plans never overwrite live releases.",
+        id: "cloudrun", x: 690, y: 90, w: 154, h: 100, title: "Cloud Run", sub: "your app",
+        path: "cloud-run-infrastructure: modules/web-app",
+        summary: "Runs the app and starts more copies when traffic grows. With no traffic, it shuts down.",
+        contract: "The old version keeps serving until the new one is ready.",
+        boundary: "Both apps are private, so callers need a Google identity that has been given access.",
       },
     ],
   },
 
-  analytics: {
-    ariaLabel: "Home analytics architecture diagram",
-    defaultNode: "snapshot",
-    groups: [
-      { x: 16, y: 16, w: 368, h: 246, label: "Cloud Transactional Path" },
-      { x: 452, y: 16, w: 412, h: 246, label: "Home Analytics Host (outage-tolerant)" },
-    ],
+  request: {
+    ariaLabel: "Diagram of a request to an app",
+    defaultNode: "app",
+    groups: [{ x: 212, y: 16, w: 440, h: 246, label: "Google Cloud" }],
     edges: [
-      { d: "M 164 132 L 214 132", label: "OLTP", lx: 189, ly: 118, accent: true },
-      { d: "M 366 106 L 470 106", label: "TLS pull", lx: 418, ly: 93, accent: true },
-      { d: "M 470 158 L 366 158", label: "Cache", lx: 418, ly: 177, accent: false },
-      { d: "M 632 132 L 690 132", label: "Load", lx: 661, ly: 118, accent: true },
-      { d: "M 768 176 L 768 202", label: "Admin", lx: 804, ly: 194, accent: false },
+      { d: "M 156 132 L 232 132", label: "HTTPS", lx: 184, ly: 118, accent: true },
+      { d: "M 392 132 L 470 132", label: "allowed", lx: 431, ly: 118, accent: true },
+      { d: "M 632 132 L 704 132", label: "SQL", lx: 678, ly: 118, accent: true },
+      { d: "M 551 208 L 551 182", accent: false },
     ],
     nodes: [
       {
-        id: "cloudapp",
-        x: 32,
-        y: 92,
-        w: 132,
-        h: 80,
-        title: "Cloud Run App",
-        sub: "Reads cache",
-        path: "app-template/src/report.ts",
-        summary: "Serves operational writes and reads the latest published report generation directly from Postgres so a home outage never blocks users.",
-        contract: "Displays report cutoff age when stale and returns unavailable cleanly when no report has been published yet.",
-        boundary: "Optional live query path has a hard 3,000 ms timeout and Cloudflare Access service credentials kept server-side.",
+        id: "caller", x: 16, y: 92, w: 140, h: 80, title: "Caller", sub: "person or app",
+        path: "A browser, a script or another service",
+        summary: "Sends a request to the app's private address.",
+        contract: "Opening the address in a browser gives a 403, because a browser doesn't send a Google token.",
+        boundary: "Never trusted to say who it is. The next two steps work that out.",
       },
       {
-        id: "neonoltp",
-        x: 214,
-        y: 86,
-        w: 152,
-        h: 92,
-        title: "Neon Postgres",
-        sub: "OLTP + Cache",
-        path: "analytics-infrastructure/README.md",
-        summary: "Owns all transactional data and the last good published aggregate report table per tenant and period.",
-        contract: "Rejects older report generations atomically and excludes neon_auth, tokens, and private agent memory from analytics reads.",
-        boundary: "Separate least-privilege read credentials and aggregate-publish credentials enforce tenant and schema isolation.",
+        id: "gate", x: 232, y: 92, w: 160, h: 80, title: "Google's check", sub: "who may enter",
+        path: "Cloud Run Invoker role",
+        summary: "Google checks the caller's identity before the request reaches any of our code.",
+        contract: "Being let in here doesn't sign you in to the app. App Starter has its own accounts as well.",
+        boundary: "Only identities with the Cloud Run Invoker role on that app get through.",
       },
       {
-        id: "snapshot",
-        x: 470,
-        y: 86,
-        w: 162,
-        h: 92,
-        title: "Snapshot Worker",
-        sub: "Daily / PeerDB",
-        path: "analytics-infrastructure/demo/drill.sh",
-        summary: "Pulls approved columns daily over TLS (allowing Neon to scale to zero) or streams continuous CDC via PeerDB when lower latency is needed.",
-        contract: "Streams a consistent snapshot into a staging table, validates counts and totals, then publishes one generation back to Postgres.",
-        boundary: "Home host failure only affects report freshness; cloud monitoring alerts after 48 hours without a fresh publication.",
+        id: "app", x: 470, y: 82, w: 162, h: 100, title: "The app", sub: "one container",
+        path: "app-starter or todo-api: src",
+        summary: "Checks the input, does the work and answers. App Starter also signs people in and checks their workspace.",
+        contract: "Before accepting requests, it checks its settings and its database. If either is wrong, it stops and the old version keeps serving.",
+        boundary: "Runs under its own identity, which can read only its own settings.",
       },
       {
-        id: "clickhouse",
-        x: 690,
-        y: 92,
-        w: 156,
-        h: 84,
-        title: "ClickHouse",
-        sub: "Per-app DB",
-        path: "analytics-infrastructure/operations.md",
-        summary: "Runs analytical aggregations on existing home hardware using isolated databases and memory quotas per app and environment.",
-        contract: "Verified locally via analytics-infrastructure/demo/drill.sh with real Postgres and ClickHouse containers.",
-        boundary: "No direct public database port; off-site encrypted backups protect analytical state.",
+        id: "secret", x: 470, y: 208, w: 162, h: 40, title: "Settings file", sub: "from Secret Manager",
+        path: "/secrets/config.json",
+        summary: "One JSON file with the app's settings and passwords, kept in Secret Manager and handed to the container.",
+        contract: "Each running version is tied to one numbered version of this file.",
+        boundary: "The running app can read only its own file. Operators need separate permission to view or change it.",
       },
       {
-        id: "tailscale",
-        x: 690,
-        y: 202,
-        w: 156,
-        h: 42,
-        title: "Tailscale",
-        sub: "Operator only",
-        path: "analytics-infrastructure/operations.md",
-        summary: "Tailscale restricts admin and dashboard access to approved operator devices; optional Cloudflare Tunnel exposes narrow read endpoints.",
-        contract: "Application-level tenant authorization still applies even when traffic arrives through Cloudflare Access.",
-        boundary: "Zero inbound port forwards required on the home network.",
+        id: "postgres", x: 704, y: 92, w: 160, h: 80, title: "Neon Postgres", sub: "the app's data",
+        path: "scripts/notes.sql or schema.sql",
+        summary: "A hosted Postgres database that also shuts down when idle.",
+        contract: "Tables are changed separately, before the code that needs them is released.",
+        boundary: "The app uses a limited account that can't change its own tables.",
       },
     ],
   },
 };
 
 /* -------------------------------------------------------------------------- */
-/* Pluggable Auth Explorer Data                                               */
+/* Sign-in options                                                            */
 /* -------------------------------------------------------------------------- */
 
 const AUTH_PROVIDERS = {
   "better-auth": {
-    title: "Self-hosted Better Auth (MIT) on Cloud Run",
-    desc: "Default choice for B2B SaaS and multi-tenant apps requiring built-in organizations, optional TOTP MFA, and custom OIDC identity providers with identical local and cloud runtimes.",
-    fit: "B2B SaaS, workspaces, MFA, custom OIDC IdPs",
-    boundary: "Same-origin HTTP-only session cookie protected by centralized Origin and Sec-Fetch-Site CSRF checks.",
-    revocation: "Backed directly by Postgres session and organization tables; supports up to 10 OIDC discovery providers.",
-    files: "app-template/src/auth.ts, app-template/src/config.ts",
-    label: "/secrets/config.json (better-auth)",
-    config: `{
-  "environment": "production",
-  "databaseUrl": "postgresql://app@db.example.invalid/app?sslmode=verify-full",
-  "features": { "enableBilling": true },
-  "auth": {
-    "provider": "better-auth",
-    "baseUrl": "https://app.example.com",
-    "secret": "REPLACE_WITH_PRIVATE_VALUE_AT_DEPLOYMENT",
-    "trustedOrigins": ["https://app.example.com"],
-    "mfa": true,
-    "oidcProviders": [
-      {
-        "providerId": "okta-acme",
-        "name": "Acme SSO",
-        "discoveryUrl": "https://acme.okta.com/.well-known/openid-configuration",
-        "clientId": "0oa-example-client-id",
-        "clientSecret": "REPLACE_WITH_PRIVATE_VALUE_AT_DEPLOYMENT"
-      }
-    ]
-  }
-}`,
-  },
-  iap: {
-    title: "Google Cloud IAP signed JWT verification",
-    desc: "Zero-secret authentication for internal tools deployed behind modules/ingress-iap. Verifies only the ES256 X-Goog-IAP-JWT-Assertion header against Google public JWKS and never trusts unsigned user headers.",
-    fit: "Internal tools, admin consoles, Google Workspace teams",
-    boundary: "No app session cookies (usesCookies: false). Cloud Run restricts ingress to INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER.",
-    revocation: "Controlled immediately at Google Cloud IAM (roles/iap.httpsResourceAccessor) plus optional allowedDomains filter.",
-    files: "app-template/src/auth.ts (iapIdentity), infrastructure/modules/ingress-iap/main.tf",
-    label: "/secrets/config.json (iap)",
-    config: `{
-  "environment": "production",
-  "databaseUrl": "postgresql://app@db.example.invalid/app?sslmode=verify-full",
-  "features": { "enableBilling": false },
-  "auth": {
-    "provider": "iap",
-    "audience": "/projects/123456789012/global/backendServices/9876543210987654321",
-    "allowedDomains": ["example.com"]
-  }
+    title: "Better Auth, inside the app",
+    desc: "People sign in with an email and password. You can add two-factor codes and other sign-in services.",
+    fit: "Most products",
+    accounts: "The app's own database",
+    needs: "A random secret of at least 32 characters, different for each environment",
+    status: "Live on staging, and the default on your laptop",
+    config: `"auth": {
+  "provider": "better-auth",
+  "baseUrl": "https://app.example.com",
+  "secret": "A_NEW_RANDOM_SECRET"
 }`,
   },
   workos: {
-    title: "WorkOS AuthKit, JWE cookies, and User Management webhooks",
-    desc: "Enterprise SSO and organization federation using encrypted __Host-workos_session (A256GCM JWE, 8-hour ceiling) and __Host-workos_state cookies, mandatory sid claim checks, and HMAC-SHA256 webhooks.",
-    fit: "Enterprise SAML/OIDC SSO, shared identity across multiple apps",
-    boundary: "__Host- encrypted cookies bound to baseUrl origin with Origin + Sec-Fetch-Site CSRF guard and 5-minute webhook replay tolerance.",
-    revocation: "Handles user.deleted, session.revoked, and organization_membership.* webhooks into app_revocations and app_revoked_sessions; rejects dsync.user.* with 422.",
-    files: "app-template/src/auth.ts (sealWorkosSession, verifyWorkosWebhookSignature), src/tenant.ts",
-    label: "/secrets/config.json (workos)",
-    config: `{
-  "environment": "production",
-  "databaseUrl": "postgresql://app@db.example.invalid/app?sslmode=verify-full",
-  "features": { "enableBilling": true },
-  "auth": {
-    "provider": "workos",
-    "baseUrl": "https://app.example.com",
-    "clientId": "client_01JEXAMPLEWORKOSID",
-    "apiKey": "REPLACE_WITH_PRIVATE_VALUE_AT_DEPLOYMENT",
-    "cookiePassword": "REPLACE_WITH_PRIVATE_VALUE_AT_DEPLOYMENT",
-    "webhookSecret": "REPLACE_WITH_PRIVATE_VALUE_AT_DEPLOYMENT",
-    "trustedOrigins": ["https://app.example.com"]
-  }
+    title: "WorkOS",
+    desc: "Business customers sign in through their own company's login. With its webhooks set up, access ends when someone leaves the company.",
+    fit: "Selling to companies that require single sign-on",
+    accounts: "WorkOS",
+    needs: "A WorkOS account. Each company login is a paid connection",
+    status: "Built in, not in use",
+    config: `"auth": {
+  "provider": "workos",
+  "baseUrl": "https://app.example.com",
+  "clientId": "YOUR_CLIENT_ID",
+  "apiKey": "YOUR_API_KEY",
+  "cookiePassword": "A_NEW_RANDOM_SECRET"
+}`,
+  },
+  iap: {
+    title: "Google accounts only",
+    desc: "Google signs people in before they reach the app, so there are no passwords to manage. The feature is called Identity-Aware Proxy.",
+    fit: "Internal tools for your own team",
+    accounts: "Your Google Workspace",
+    needs: "A custom domain and a load balancer, which costs about $18 a month",
+    status: "Built in, not in use",
+    config: `"auth": {
+  "provider": "iap",
+  "audience": "FROM_TERRAFORM_OUTPUT",
+  "allowedDomains": ["example.com"]
 }`,
   },
   neon: {
-    title: "Neon Managed Better Auth (Bearer JWT)",
-    desc: "Hosted Better Auth attached to your Neon branch. The client sends a short-lived signed Bearer JWT that Cloud Run verifies via the branch /.well-known/jwks.json endpoint, issuer, audience, sub, and exp.",
-    fit: "Standalone apps wanting zero hosted auth maintenance up to 1M MAU on Launch",
-    boundary: "Stateless Authorization: Bearer token verified per request; no app-managed session cookies required on the API.",
-    revocation: "Short-lived JWT expiration paired with Neon branch auth revocation and app_revocations checks on (issuer, subject).",
-    files: "app-template/src/auth.ts (managedIdentity), infrastructure/docs/auth.md",
-    label: "/secrets/config.json (neon)",
-    config: `{
-  "environment": "staging",
-  "databaseUrl": "postgresql://app@db.example.invalid/app?sslmode=verify-full",
-  "features": { "enableBilling": false },
-  "auth": {
-    "provider": "neon",
-    "baseUrl": "https://auth.example.invalid/neondb/auth"
-  }
+    title: "Neon Auth",
+    desc: "Neon runs the sign-in service next to your database, so there's less for the app to do.",
+    fit: "Apps that don't want to run their own sign-in",
+    accounts: "Neon's hosted service",
+    needs: "Neon Auth turned on for the database. Check its limits first",
+    status: "Built in, not in use",
+    config: `"auth": {
+  "provider": "neon",
+  "baseUrl": "https://YOUR_NEON_AUTH_ADDRESS"
 }`,
   },
 };
 
 /* -------------------------------------------------------------------------- */
-/* Release Engine Interactive Step-Through Data                               */
+/* Release walkthrough                                                        */
 /* -------------------------------------------------------------------------- */
 
 const RELEASE_STAGES = [
   {
-    title: "Protected staging push triggers CI",
-    desc: "A merge or push to the protected staging branch invokes the reusable build workflow. CI checks branch head freshness at enqueue time so older runs cannot overtake newer commits.",
-    note: "Branch protection and pinned commit SHAs on reusable workflow_ref prevent unauthorized callers from building staging images.",
+    title: "GitHub tests your code",
+    desc: "The integration tests run the app against a real, throwaway Postgres. For App Starter they also use a browser and try the database upgrade.",
+    note: "You can run the same tests on your laptop first with npm run test:integration.",
     state: [
-      ["Trigger", "git push origin staging"],
-      ["Journal phase", "idle (serving previous)"],
-      ["Traffic pin", "100% -> previous revision"],
-      ["Safety gate", "Branch head freshness check"],
+      ["Where", "GitHub"],
+      ["Serving", "The old version"],
+      ["If it fails", "Nothing is released"],
     ],
   },
   {
-    title: "Keyless GitHub Workload Identity Federation",
-    desc: "GitHub Actions exchanges a short-lived OIDC token for Google Cloud credentials bound to the exact numeric repository ID, branch, and environment. Zero long-lived JSON keys exist in GitHub secrets.",
-    note: "Staging WIF identity can only write to its own app image repository and publish to its own staging -image Pub/Sub topic.",
+    title: "GitHub builds the container",
+    desc: "The build makes one container image and saves it with an exact fingerprint. Every later step uses that fingerprint, so nothing can be swapped along the way.",
+    note: "Your code never runs with access to Google Cloud during the build.",
     state: [
-      ["Auth mechanism", "GCP WIF OIDC token"],
-      ["Scope", "ownerId + repoId + staging"],
-      ["Static keys", "0 stored secrets"],
-      ["Target write", "Artifact Registry + -image"],
+      ["Where", "GitHub"],
+      ["Serving", "The old version"],
+      ["If it fails", "Nothing is released"],
     ],
   },
   {
-    title: "Immutable Artifact Registry digest queued",
-    desc: "The container is built once and resolved to its cryptographic sha256 digest. CI publishes the digest, commit SHA, Git tree hash, and timestamp to the -image Pub/Sub topic.",
-    note: "The release worker rejects any image request published more than 1 hour earlier (STALE_BUILD) and suppresses older runId or attempt numbers.",
+    title: "GitHub asks for a release",
+    desc: "A separate job signs in to Google for a few minutes, publishes the image and sends the release worker a request. Then it waits for the answer.",
+    note: "A request older than an hour is refused, and an older push can't replace a newer one.",
     state: [
-      ["Image pin", "app@sha256:9f3c...a14b"],
-      ["Freshness window", "< 3600s (1 hour)"],
-      ["Delivery", "Pub/Sub OIDC push -> /image"],
-      ["Replay guard", "Monotonic (runId, attempt)"],
+      ["Where", "GitHub, then the worker"],
+      ["Serving", "The old version"],
+      ["If it fails", "Nothing is released"],
     ],
   },
   {
-    title: "GCS compare-and-swap journal persists intent",
-    desc: "Before calling the Cloud Run Admin API, the worker acquires a generation-fenced lease on state.json in GCS, pins 100% of traffic explicitly to the current healthy revision, and saves the deterministic candidate name (<app>-r-<id>).",
-    note: "If an HTTP call times out or Pub/Sub retries, the worker reconciles the exact saved revision name instead of minting duplicate candidates.",
+    title: "The worker creates the new version",
+    desc: "The new version is created next to the old one but gets no traffic. When it starts, the app checks its settings and its database before accepting requests.",
+    note: "The settings stay the same during a code release, so you always know which change caused a problem.",
     state: [
-      ["Journal object", "gs://<proj>-<app>-releases/state.json"],
-      ["Journal phase", "anchor -> deploy"],
-      ["Concurrency fence", "GCS generation + Run etag"],
-      ["Traffic pin", "100% anchored on previous"],
+      ["Where", "Release worker"],
+      ["Serving", "The old version"],
+      ["If it fails", "The old version stays, and an alert is raised"],
     ],
   },
   {
-    title: "Zero-traffic candidate and startup probe",
-    desc: "Cloud Run creates the candidate revision at 0% traffic pinned to both the immutable image digest and the current numeric Secret Manager version. When a container starts, it validates /secrets/config.json with Zod and checks SELECT access to every table the active auth provider needs before /healthz passes. At zero minimum instances, that first start may happen only at promotion, so Ready alone does not prove the app boots.",
-    note: "Ordinary liveness traffic to /healthz skips Postgres so brief database hiccups do not kill already-running containers.",
+    title: "Traffic moves to the new version",
+    desc: "Once Cloud Run says the new version is ready, the worker sends it all the traffic and confirms that the switch worked.",
+    note: "An idle app may start for the first time only now. If that start fails, the worker points traffic back to the old version.",
     state: [
-      ["Candidate traffic", "0% until promotion"],
-      ["Startup probe", "GET /healthz :8080 (12 x 5s)"],
-      ["Config pin", "Numeric Secret Manager version"],
-      ["Promotion gate", "Ready, then rechecked after traffic shifts"],
+      ["Where", "Release worker"],
+      ["Serving", "Switching to the new version"],
+      ["If it won't start", "Traffic goes back to the old version"],
     ],
   },
   {
-    title: "Automatic desired-traffic revert on failure",
-    desc: "Scale-to-zero revisions can report Ready before the first container starts. After shifting desired traffic to the candidate (phase: promote), the worker re-verifies live traffic and readiness. If deferred startup fails while the original revision still serves, it transitions to phase: revert and restores desired traffic back to previous.",
-    note: "Only after previous is confirmed anchored at 100% does the worker record rejection and emit RELEASE_FAILED for Cloud Monitoring.",
+    title: "The worker checks the live app",
+    desc: "It calls one read-only address and makes sure the answer is right and comes from the new version.",
+    note: "A failure here doesn't move traffic back. The new version did start, and going back could be the wrong choice, so a person decides.",
     state: [
-      ["Failure phase", "promote -> revert"],
-      ["Traffic action", "Restore 100% -> previous"],
-      ["Alert event", "RELEASE_FAILED (no secrets)"],
-      ["Journal update", "Reject candidate, preserve active"],
+      ["Where", "Release worker"],
+      ["Serving", "The new version"],
+      ["If it fails", "The new version stays, and an alert is raised"],
     ],
   },
   {
-    title: "Main promotes the exact staging digest",
-    desc: "An authorized operator manually dispatches main and enters the full reviewed commit SHA, which CI checks against the live branch head. This gate does not enforce a second reviewer. The production worker reads staging state.json and verifies the staging proof (same repository, image path, Git tree, active digest, under 7 days old, no pending staging release), then promotes that exact digest with independent production secrets.",
-    note: "Production never rebuilds from source, eliminating drift between what passed staging checks and what serves production.",
+    title: "GitHub shows the result",
+    desc: "The worker saves a result for this exact request, and the waiting job reads it. Promotion verified means your version has all the traffic and passed its check.",
+    note: "If no result arrives within ten minutes, the job fails and the outcome is unknown. Check what's live before you try again.",
     state: [
-      ["Trigger", "Manual dispatch by operator ID + exact SHA"],
-      ["Proof check", "Staging proof < 7d, same tree"],
-      ["Container build", "None (reuses staging sha256)"],
-      ["Config pin", "Production Secret Manager version"],
-    ],
-  },
-  {
-    title: "Operator restore or scaling update",
-    desc: "When startup succeeded but behavior regressed, publish an authorized message to the -restore topic specifying expectedRevision plus either a prior healthy digest or numeric config version from the last 250 healthy pairs, or set applyScaling: true to activate manifest min/max limits.",
-    note: "A staging code rollback clears staging proof until a new staging build succeeds, blocking accidental promotion of an older tree.",
-    state: [
-      ["Topic", "projects/<proj>/topics/<app>-restore"],
-      ["History depth", "Last 250 healthy (digest, ver) pairs"],
-      ["Pin isolation", "Roll back code or config separately"],
-      ["Drift guard", "Requires matching expectedRevision"],
+      ["Where", "GitHub job summary"],
+      ["Serving", "The new version"],
+      ["If it times out", "Check what's live first"],
     ],
   },
 ];
@@ -556,7 +342,7 @@ function initMobileDrawer() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Interactive Architecture Diagrams                                          */
+/* Diagrams                                                                   */
 /* -------------------------------------------------------------------------- */
 
 function initDiagrams() {
@@ -570,8 +356,8 @@ function initDiagrams() {
   const detailContract = document.getElementById("detail-contract");
   const detailBoundary = document.getElementById("detail-boundary");
 
-  let activeDiagramKey = "request";
-  let activeNodeId = DIAGRAMS.request.defaultNode;
+  let activeDiagramKey = "release";
+  let activeNodeId = DIAGRAMS.release.defaultNode;
 
   function renderDetail(node) {
     detailTitle.textContent = node.title;
@@ -709,11 +495,11 @@ function initDiagrams() {
     });
   });
 
-  renderDiagram("request");
+  renderDiagram("release");
 }
 
 /* -------------------------------------------------------------------------- */
-/* Pluggable Auth Explorer                                                    */
+/* Sign-in options                                                            */
 /* -------------------------------------------------------------------------- */
 
 function initAuthExplorer() {
@@ -721,10 +507,9 @@ function initAuthExplorer() {
   const titleEl = document.getElementById("auth-title");
   const descEl = document.getElementById("auth-desc");
   const fitEl = document.getElementById("auth-fit");
-  const boundaryEl = document.getElementById("auth-boundary");
-  const revEl = document.getElementById("auth-revocation");
-  const filesEl = document.getElementById("auth-files");
-  const labelEl = document.getElementById("auth-config-label");
+  const accountsEl = document.getElementById("auth-accounts");
+  const needsEl = document.getElementById("auth-needs");
+  const statusEl = document.getElementById("auth-status");
   const codeEl = document.getElementById("auth-config-code");
 
   function renderAuth(providerKey) {
@@ -733,10 +518,9 @@ function initAuthExplorer() {
     titleEl.textContent = info.title;
     descEl.textContent = info.desc;
     fitEl.textContent = info.fit;
-    boundaryEl.textContent = info.boundary;
-    revEl.textContent = info.revocation;
-    filesEl.textContent = info.files;
-    labelEl.textContent = info.label;
+    accountsEl.textContent = info.accounts;
+    needsEl.textContent = info.needs;
+    statusEl.textContent = info.status;
     codeEl.textContent = info.config;
   }
 
@@ -756,7 +540,7 @@ function initAuthExplorer() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Release Engine Interactive Step-Through                                    */
+/* Release walkthrough                                                        */
 /* -------------------------------------------------------------------------- */
 
 function initReleaseStepper() {
@@ -833,7 +617,6 @@ function initCostEstimator() {
   const trafficTabs = Array.from(document.querySelectorAll("[data-traffic]"));
   const authTabs = Array.from(document.querySelectorAll("[data-cost-auth]"));
 
-  const crSubtitle = document.getElementById("cr-subtitle");
   const barCloudRun = document.getElementById("bar-cloudrun");
   const barRailway = document.getElementById("bar-railway");
   const barRender = document.getElementById("bar-render");
@@ -894,8 +677,6 @@ function initCostEstimator() {
 
     const maxTotal = Math.max(cloudRunTotal, railwayTotal, renderTotal, 1);
 
-    crSubtitle.textContent = useLb ? "Terraform + HTTPS LB + IAP" : "Terraform kit";
-
     totalCloudRun.textContent = formatUsd(cloudRunTotal);
     perAppCloudRun.textContent = `${formatUsd(cloudRunTotal / apps)} / app`;
     totalRailway.textContent = formatUsd(railwayTotal);
@@ -911,7 +692,7 @@ function initCostEstimator() {
     bdGcp.textContent = formatUsdExact(gcpBase);
     bdLb.textContent = formatUsdExact(lbCost);
     bdAuth.textContent = authMode === "workos-free"
-      ? "$0.00 (<= 1M MAU)"
+      ? "$0.00 up to 1M users"
       : formatUsdExact(authCost);
   }
 
@@ -986,7 +767,7 @@ function initSearch() {
       if (matched) visibleCount++;
     }
 
-    statusText.textContent = `Showing ${visibleCount} of ${sections.length} chapters for "${raw}"`;
+    statusText.textContent = `Showing ${visibleCount} of ${sections.length} sections for "${raw}"`;
     statusBar.classList.toggle("is-visible", visibleCount > 0);
     emptyBox.classList.toggle("is-visible", visibleCount === 0);
   }

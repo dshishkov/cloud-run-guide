@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cloud Run Kit Documentation</title>
-  <meta name="description" content="Architecture, pluggable authentication, immutable releases, Terraform modules, cost modeling, and operations guide for the Cloud Run starter kit.">
+  <title>Cloud Run platform guide</title>
+  <meta name="description" content="How our Cloud Run platform works: releases, sign-in, costs, running apps locally, going back to an earlier version and adding a new app.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2.5' y='3.5' width='19' height='6' rx='1.5' stroke='%230b57d0' stroke-width='2'/%3E%3Crect x='2.5' y='14.5' width='11' height='6' rx='1.5' stroke='%230b57d0' stroke-width='2'/%3E%3Cpath d='M16.5 14.5h5v6h-5z' fill='%230b57d0'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,7 +50,7 @@
             <line x1="8" y1="9.5" x2="8" y2="14.5" stroke="currentColor" stroke-width="1.8"></line>
             <line x1="19" y1="9.5" x2="19" y2="14.5" stroke="currentColor" stroke-width="1.8"></line>
           </svg>
-          <span>Cloud Run Kit</span>
+          <span>Cloud Run platform</span>
         </a>
       </div>
 
@@ -60,7 +60,7 @@
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
           </svg>
-          <label class="sr-only" for="docs-search">Filter documentation sections</label>
+          <label class="sr-only" for="docs-search">Filter the guide</label>
           <input
             type="search"
             id="docs-search"
@@ -97,23 +97,25 @@
   <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
 
   <div class="docs-shell">
-    <nav class="sidebar" id="sidebar-nav" aria-label="Documentation chapters">
+    <nav class="sidebar" id="sidebar-nav" aria-label="Sections">
       <div class="sidebar-group">
-        <p class="sidebar-group-title">Architecture</p>
+        <p class="sidebar-group-title">How it works</p>
         <ul class="sidebar-list">
-          <li><a class="sidebar-link is-active" href="#overview" data-nav-target="overview">Overview and architecture</a></li>
-          <li><a class="sidebar-link" href="#auth" data-nav-target="auth">Pluggable auth and tenants</a></li>
-          <li><a class="sidebar-link" href="#releases" data-nav-target="releases">Immutable release engine</a></li>
-          <li><a class="sidebar-link" href="#terraform" data-nav-target="terraform">Terraform and Cloud IAP</a></li>
+          <li><a class="sidebar-link is-active" href="#overview" data-nav-target="overview">Overview</a></li>
+          <li><a class="sidebar-link" href="#releases" data-nav-target="releases">How a release works</a></li>
+          <li><a class="sidebar-link" href="#auth" data-nav-target="auth">Sign-in and access</a></li>
+          <li><a class="sidebar-link" href="#costs" data-nav-target="costs">What it costs</a></li>
         </ul>
       </div>
 
       <div class="sidebar-group">
-        <p class="sidebar-group-title">Operations</p>
+        <p class="sidebar-group-title">How to</p>
         <ul class="sidebar-list">
-          <li><a class="sidebar-link" href="#costs" data-nav-target="costs">Monthly cost estimator</a></li>
-          <li><a class="sidebar-link" href="#quickstart" data-nav-target="quickstart">Quickstart and runbook</a></li>
-          <li><a class="sidebar-link" href="#serving" data-nav-target="serving">Serving this documentation</a></li>
+          <li><a class="sidebar-link" href="#local" data-nav-target="local">Run and test locally</a></li>
+          <li><a class="sidebar-link" href="#change" data-nav-target="change">Change or undo something</a></li>
+          <li><a class="sidebar-link" href="#new-app" data-nav-target="new-app">Add a new app</a></li>
+          <li><a class="sidebar-link" href="#maintain" data-nav-target="maintain">Look after the platform</a></li>
+          <li><a class="sidebar-link" href="#troubleshooting" data-nav-target="troubleshooting">Fix a problem</a></li>
         </ul>
       </div>
     </nav>
@@ -126,28 +128,27 @@
 
       <div class="empty-search" id="empty-search">
         <h2>No matching sections</h2>
-        <p>No documentation chapters matched your filter query. Clear the search input to restore all chapters.</p>
-        <button type="button" class="search-reset-btn" id="empty-reset-btn">Reset filter</button>
+        <p>Nothing in this guide matches your search.</p>
+        <button type="button" class="search-reset-btn" id="empty-reset-btn">Show all sections</button>
       </div>
 
-      <section class="doc-section" id="overview" data-search-terms="overview architecture request path hono trpc react vite cloud run neon postgres release engine home analytics clickhouse diagrams">
-        <h1>Cloud Run starter kit</h1>
+      <section class="doc-section" id="overview" data-search-terms="overview architecture diagram request path cloud run neon postgres github app-starter todo-api staging production private">
+        <h1>Our Cloud Run platform</h1>
         <p>
-          Build a multi-tenant TypeScript web app locally against Docker Postgres, package the React UI and Hono tRPC API into one container, and ship immutable digests to Google Cloud Run with Terraform, GCS-journaled rollouts, and optional home ClickHouse analytics.
+          Push code to an app's <code>staging</code> branch and a few minutes later it's live on Google Cloud. If the new version won't start, the old one keeps serving. It's a minimalistic platform, built for a handful of apps and the few people who run them.
         </p>
 
         <div class="workbench" aria-label="Interactive architecture diagrams">
           <div class="workbench-toolbar">
-            <div class="segmented-control" role="tablist" aria-label="Architecture view">
-              <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-diagram="request">App request path</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-diagram="release">Release engine</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-diagram="analytics">Home analytics</button>
+            <div class="segmented-control" role="tablist" aria-label="Diagram">
+              <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-diagram="release">From push to live</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-diagram="request">A request to an app</button>
             </div>
-            <span class="workbench-hint">Select any node to inspect contracts and files</span>
+            <span class="workbench-hint">Select a box to learn more</span>
           </div>
 
           <div class="diagram-stage">
-            <svg id="arch-svg" class="arch-svg" viewBox="0 0 880 278" role="img" aria-label="Architecture diagram">
+            <svg id="arch-svg" class="arch-svg" viewBox="0 0 880 278" role="group" aria-label="Architecture diagram">
               <defs>
                 <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
@@ -168,128 +169,78 @@
             <p class="detail-summary" id="detail-summary"></p>
             <dl class="detail-meta">
               <div class="detail-meta-item">
-                <dt>Runtime contract</dt>
+                <dt>Good to know</dt>
                 <dd id="detail-contract"></dd>
               </div>
               <div class="detail-meta-item">
-                <dt>IAM and trust boundary</dt>
+                <dt>Access</dt>
                 <dd id="detail-boundary"></dd>
               </div>
             </dl>
           </div>
         </div>
 
-        <p class="muted-copy">
-          Each directory in the kit (<code>app-template</code>, <code>infrastructure</code>, <code>analytics-infrastructure</code>, <code>neon-labs</code>, and <code>docs-site</code>) can be promoted into its own repository without breaking local workflows or deployment boundaries. To build a new service, copy the closest sample from <code>neon-labs</code> (Hono, tRPC, MCP or Mastra) and follow its <code>DEPLOY.md</code>.
-        </p>
-      </section>
-
-      <section class="doc-section" id="auth" data-search-terms="auth authentication multi-tenancy better-auth iap workos neon jwks jwt cookie csrf origin sec-fetch-site x-organization-id webhook hmac revocations advisory lock">
-        <h2>Pluggable auth and multi-tenancy</h2>
-        <p>
-          Every deployed environment mounts one numbered JSON file at <code>/secrets/config.json</code> validated strictly by Zod at boot before the HTTP server listens. Switch authentication providers per environment by changing <code>auth.provider</code> with zero schema rewrite.
-        </p>
-
-        <div class="workbench" aria-label="Authentication provider explorer">
-          <div class="workbench-toolbar">
-            <div class="segmented-control" role="tablist" aria-label="Authentication provider">
-              <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-auth="better-auth">better-auth</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-auth="iap">iap</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-auth="workos">workos</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-auth="neon">neon</button>
-            </div>
-            <span class="workbench-hint">Strict Zod schema in app-template/src/config.ts</span>
-          </div>
-
-          <div class="auth-panel" id="auth-panel" aria-live="polite">
-            <h3 id="auth-title" style="margin-top: 0;"></h3>
-            <p id="auth-desc"></p>
-
-            <div class="auth-summary-grid">
-              <div>
-                <div class="auth-fact-label">Best fit</div>
-                <div class="auth-fact-value" id="auth-fit"></div>
-              </div>
-              <div>
-                <div class="auth-fact-label">Token and cookie boundary</div>
-                <div class="auth-fact-value" id="auth-boundary"></div>
-              </div>
-              <div>
-                <div class="auth-fact-label">Revocation and org sync</div>
-                <div class="auth-fact-value" id="auth-revocation"></div>
-              </div>
-              <div>
-                <div class="auth-fact-label">Implementation files</div>
-                <div class="auth-fact-value"><code id="auth-files"></code></div>
-              </div>
-            </div>
-
-            <div class="code-block">
-              <div class="code-header">
-                <span class="code-label" id="auth-config-label">/secrets/config.json (better-auth)</span>
-                <button type="button" class="copy-btn" data-copy-target="auth-config-code">Copy</button>
-              </div>
-              <pre><code id="auth-config-code"></code></pre>
-            </div>
-          </div>
+        <h3>What's running</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>App</th><th>What it is</th><th>Use it as</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="App"><code>app-starter</code></td>
+                <td data-label="What it is">A web app with sign-in, customer workspaces and a private notebook</td>
+                <td data-label="Use it as">The starting point for a product with a UI and accounts</td>
+              </tr>
+              <tr>
+                <td data-label="App"><code>todo-api</code></td>
+                <td data-label="What it is">A private API that creates, lists and deletes todos</td>
+                <td data-label="Use it as">A short, real example of a service on the platform</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-
-        <h3>Multi-tenancy and request security invariants</h3>
         <p>
-          All four auth adapters normalize into one <code>Identity</code> record and flow through the same tenant resolver in <code>app-template/src/tenant.ts</code> and centralized CSRF middleware in <code>app-template/src/app.ts</code>.
+          Both run on staging, and both are private. <strong>Production isn't set up yet.</strong>
         </p>
 
+        <h3>What each app gets</h3>
         <dl class="invariant-list">
           <div class="invariant-row">
-            <dt>Composite identity isolation</dt>
-            <dd>
-              <code>app_identities</code> keys every external user by composite primary key <code>(issuer, subject)</code>. Accounts are never auto-linked across issuers by email address, preventing cross-provider account takeover.
-            </dd>
+            <dt>Its own service</dt>
+            <dd>It grows with traffic and shuts down when idle, so a quiet app costs very little. The first request after a quiet spell is slower.</dd>
           </div>
           <div class="invariant-row">
-            <dt>Advisory-locked provisioning</dt>
-            <dd>
-              <code>resolveActor</code> runs inside a transaction holding <code>pg_advisory_xact_lock(key::bigint)</code>, where the key is the first 64 bits of a SHA-256 over issuer, NUL and subject, computed in Node. Concurrent sign-ins and revocation webhooks serialize cleanly on the same lock so a late login can never recreate a revoked user or membership.
-            </dd>
+            <dt>Its own settings</dt>
+            <dd>One file in Secret Manager holds its settings and passwords. Only that app can read it.</dd>
           </div>
           <div class="invariant-row">
-            <dt>Pre-provisioning tombstones</dt>
-            <dd>
-              <code>app_revocations</code> stores durable tombstones keyed by <code>(issuer, subject, external_org_id)</code> (empty string suspends the user globally), and <code>app_revoked_sessions</code> stores revoked WorkOS <code>sid</code> claims before or after first login.
-            </dd>
+            <dt>Its own release worker</dt>
+            <dd>A private service that launches new versions, remembers the old ones and raises an alert when a release fails.</dd>
           </div>
           <div class="invariant-row">
-            <dt>Centralized CSRF guard</dt>
-            <dd>
-              When <code>auth.usesCookies</code> is true, <code>isCsrfAllowed</code> enforces positive same-origin proof on unsafe methods (<code>Origin</code> must match <code>allowedOrigins</code> and <code>Sec-Fetch-Site</code> must equal <code>same-origin</code> when sent). Safe methods block cross-site origins while permitting OAuth callbacks protected by cryptographic state cookies.
-            </dd>
-          </div>
-          <div class="invariant-row">
-            <dt>Strict workspace header</dt>
-            <dd>
-              Requests sending <code>X-Organization-Id</code> must supply a valid UUID matching an active membership visible to the current verified session. Unknown, foreign, or revoked external organizations fail closed with HTTP <code>403 Forbidden</code>.
-            </dd>
+            <dt>Its own repository</dt>
+            <dd>App code lives apart from the platform. The <code>cloud-run-infrastructure</code> repository holds everything the apps share.</dd>
           </div>
         </dl>
       </section>
 
-      <section class="doc-section" id="releases" data-search-terms="release engine rollback staging main digest wif artifact registry pubsub gcs cas journal state.json startup probe revert restore scaling">
-        <h2>Immutable release engine and rollback</h2>
+      <section class="doc-section" id="releases" data-search-terms="release deploy push staging github actions green promotion verified smoke check worker rejected superseded timeout traffic revision">
+        <h2>How a release works</h2>
         <p>
-          After Terraform bootstraps the initial revision, Terraform leaves the app template and traffic to the release worker. A private release worker (<code>infrastructure/release/engine.ts</code>) owns every image rollout, Secret Manager config bump, scaling update, and rollback through a CAS-fenced GCS journal.
+          Push to <code>staging</code> and the rest is automatic. Step through it to see what's serving at each point, and what happens if that step fails.
         </p>
 
-        <div class="workbench" aria-label="Interactive release lifecycle">
+        <div class="workbench" aria-label="Release walkthrough">
           <div class="workbench-toolbar">
-            <div class="segmented-control" role="tablist" aria-label="Release stage" id="release-tabs">
-              <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-stage="0">Staging push</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="1">Keyless WIF</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="2">Immutable digest</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="3">GCS CAS journal</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="4">Startup probe</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="5">Auto revert</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="6">Main promotion</button>
-              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="7">Operator restore</button>
+            <div class="segmented-control" role="tablist" aria-label="Release step" id="release-tabs">
+              <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-stage="0">Test</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="1">Build</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="2">Request</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="3">Create</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="4">Switch</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="5">Check</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="6">Report</button>
             </div>
             <div class="release-controls">
               <button type="button" class="step-nav-btn" id="release-prev">Previous</button>
@@ -310,160 +261,188 @@
           </div>
         </div>
 
-        <h3>Verify live traffic and restore a prior pin</h3>
+        <h3>Read the result</h3>
         <p>
-          Check serving traffic and the GCS release journal first, then publish an authorized message to the <code>-restore</code> topic to roll back code or config independently from the last 250 healthy pairs without rebuilding an image.
+          The GitHub job waits up to ten minutes for the release worker's answer. <strong>Green means your version is live</strong> and passed its check. The job summary names the version, image and settings that are serving.
         </p>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span class="code-label">Inspect serving traffic, GCS journal, and release events</span>
-            <button type="button" class="copy-btn" data-copy-target="cmd-inspect-release">Copy</button>
-          </div>
-          <pre><code id="cmd-inspect-release">gcloud run services describe crm --project="$PROJECT" --region="$REGION" --format='yaml(status.traffic)'
-gcloud storage cat "gs://${PROJECT}-crm-releases/state.json" | jq '{revision,active,seen,last,proof,pending}'
-gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="crm-releases" AND jsonPayload.event=~"^RELEASE_"' \
-  --project="$PROJECT" --freshness=1h --limit=20</code></pre>
-        </div>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span class="code-label">Instant code digest or config version restore via Pub/Sub</span>
-            <button type="button" class="copy-btn" data-copy-target="cmd-restore-release">Copy</button>
-          </div>
-          <pre><code id="cmd-restore-release">RESTORE_TOPIC=$(terraform output -json release_topics | jq -er .restore)
-
-# Roll back to a known-good config version (keeps current image digest)
-jq -cn --arg rev "$CURRENT" --argjson v "$VERSION" \
-  '{app:"crm",environment:"staging",expectedRevision:$rev,version:$v}' \
-  | gcloud pubsub topics publish "$RESTORE_TOPIC" --message="$(cat)"
-
-# Roll back to a known-good image digest (keeps current config version)
-jq -cn --arg rev "$CURRENT" --arg digest "$DIGEST" \
-  '{app:"crm",environment:"staging",expectedRevision:$rev,digest:$digest}' \
-  | gcloud pubsub topics publish "$RESTORE_TOPIC" --message="$(cat)"
-
-# Apply new minInstances and maxInstances after the Terraform apply (keeps both pins)
-jq -cn --arg rev "$CURRENT" \
-  '{app:"crm",environment:"staging",expectedRevision:$rev,applyScaling:true}' \
-  | gcloud pubsub topics publish "$RESTORE_TOPIC" --message="$(cat)"</code></pre>
-        </div>
-
-        <h3>Add a required config key safely</h3>
-        <p>
-          A release changes one image or one config version, so adding a required key in a single step is rejected in either order. First deploy an image that accepts both shapes, with the new key optional or defaulted. Then add the key in Secret Manager for each environment. Require it only after the old shape leaves the rollback window.
-        </p>
-      </section>
-
-      <section class="doc-section" id="terraform" data-search-terms="terraform modules bootstrap web-app release-events ingress-iap cloud iap load balancer tls ssl certificate additional_ssl_certificates rotation">
-        <h2>Terraform modules and opt-in Cloud IAP</h2>
-        <p>
-          Infrastructure splits cleanly between one shared bootstrap root and three reusable modules. Staging and production always target distinct Google Cloud projects and distinct Secret Manager secrets.
-        </p>
-
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>Module path</th>
-                <th>Provisions</th>
-                <th>Key guardrails</th>
-              </tr>
+              <tr><th>The summary says</th><th>What's serving</th><th>What to do</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td><code>infrastructure/bootstrap</code></td>
-                <td>Shared GCS Terraform state bucket, Artifact Registry repos, required APIs, and GitHub WIF pools.</td>
-                <td>Enables <code>compute.googleapis.com</code> and <code>iap.googleapis.com</code> only when <code>ingress = true</code>; separates staging push identity from production operator IDs.</td>
+                <td data-label="The summary says">Promotion verified</td>
+                <td data-label="What's serving">Your new version</td>
+                <td data-label="What to do">Nothing. You're done</td>
               </tr>
               <tr>
-                <td><code>infrastructure/modules/web-app</code></td>
-                <td>Cloud Run v2 service, least-privilege runtime service account, Secret Manager config secret, and optional worker plus ingress modules. Worker digests are pinned per environment in <code>release/worker-versions.json</code>.</td>
-                <td><code>prevent_destroy = true</code> on service and secret, <code>ignore_changes = [template, traffic]</code> after bootstrap, and blocks <code>public_access = true</code> with IAP.</td>
+                <td data-label="The summary says">Candidate rejected</td>
+                <td data-label="What's serving">The old version</td>
+                <td data-label="What to do">The new one didn't start. Read the app's logs, fix it and push again</td>
               </tr>
               <tr>
-                <td><code>infrastructure/modules/release-events</code></td>
-                <td><code>-config</code>, <code>-image</code>, and <code>-restore</code> Pub/Sub topics, OIDC push subscriptions, 7-day dead-letter pull, and alert policies.</td>
-                <td>300s ack deadline, 10 to 600s backoff, alerts on <code>CONFIG_VALIDATION_FAILED</code>, <code>RELEASE_FAILED</code>, and dead-letter backlog without leaking secret values.</td>
+                <td data-label="The summary says">Smoke check failed</td>
+                <td data-label="What's serving"><strong>Your new version</strong></td>
+                <td data-label="What to do">It started, but its check failed. Investigate, and <a href="#change">go back</a> if people are affected</td>
               </tr>
               <tr>
-                <td><code>infrastructure/modules/ingress-iap</code></td>
-                <td>Global static IP, External Application Load Balancer (<code>EXTERNAL_MANAGED</code>), serverless NEG, HTTP 301 redirect, managed TLS cert, and optional Cloud IAP.</td>
-                <td>Zero-secret Google-managed IAP, grants <code>roles/run.invoker</code> to the IAP service agent, and forbids <code>allUsers</code> or <code>allAuthenticatedUsers</code> in <code>iap_members</code>.</td>
+                <td data-label="The summary says">Superseded</td>
+                <td data-label="What's serving">A newer release</td>
+                <td data-label="What to do">Look at the newer run instead</td>
+              </tr>
+              <tr>
+                <td data-label="The summary says">Timed out</td>
+                <td data-label="What's serving">Unknown</td>
+                <td data-label="What to do"><a href="#change">Check what's live</a> before trying again, because the worker may still finish</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3>Opt-in Cloud IAP and zero-downtime domain rotation</h3>
+        <h3>What the check covers</h3>
         <p>
-          Enabling <code>ingress.iap_enabled = true</code> switches Cloud Run ingress to <code>INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER</code> so direct <code>.run.app</code> traffic is blocked at the network edge. Terraform preconditions reject combining <code>public_access = true</code> with IAP and require at least one explicit principal (<code>user:</code>, <code>group:</code>, <code>domain:</code>, or <code>serviceAccount:</code>).
-        </p>
-        <p>
-          Managed TLS certificates are named <code>${service_name}-cert-${substr(sha256(domain), 0, 8)}</code> with <code>create_before_destroy = true</code>. To migrate to a new custom domain with zero HTTPS downtime, pass the existing certificate self-link in <code>additional_ssl_certificates</code> alongside the new <code>domain</code>, wait until the new managed certificate becomes <code>ACTIVE</code>, then remove <code>additional_ssl_certificates</code>.
+          Each app has one read-only smoke check, run against the exact version that's serving. For <code>app-starter</code> it reads the public settings. For <code>todo-api</code> it asks the database for an empty page of todos. It's a quick sanity check, so your own tests still matter.
         </p>
 
-        <div class="code-block">
-          <div class="code-header">
-            <span class="code-label">Opt-in ingress-iap wiring in environment root</span>
-            <button type="button" class="copy-btn" data-copy-target="cmd-tf-iap">Copy</button>
-          </div>
-          <pre><code id="cmd-tf-iap">module "app" {
-  source         = "../../../modules/web-app"
-  app            = jsondecode(file("../app.json"))
-  environment    = "production"
-  shared_project = var.shared_project
-  public_access  = false
-  release        = var.release
-
-  ingress = {
-    domain      = "crm.example.com"
-    iap_enabled = true
-    iap_members = ["domain:example.com"]
-    # Keep the prior cert attached while cutting over to a new domain:
-    additional_ssl_certificates = []
-  }
-}</code></pre>
-        </div>
+        <h3>Production, when it's ready</h3>
+        <p>
+          Production will reuse the image that passed on staging, without rebuilding it. An approved operator starts it by hand with the full commit ID. Pushing to <code>main</code> only runs the checks.
+        </p>
       </section>
 
-      <section class="doc-section" id="costs" data-search-terms="cost estimator pricing budget cloud run neon terraform railway render load balancer iap workos sso scale to zero">
-        <h2>Monthly cost estimator</h2>
+      <section class="doc-section" id="auth" data-search-terms="sign-in login auth authentication access better-auth workos iap neon workspace tenant private 403 token sso security">
+        <h2>Sign-in and access</h2>
         <p>
-          Compare the Cloud Run, Neon Postgres, and Terraform baseline against Railway and Render across your fleet size, traffic posture, custom HTTPS load balancer, and auth provider.
+          There are two separate doors. Google decides who may reach an app at all. Then the app decides who the person is and what they may see.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>App</th><th>Google's door</th><th>The app's own door</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="App"><code>app-starter</code></td>
+                <td data-label="Google's door">Private on staging</td>
+                <td data-label="The app's own door">Email and password, then a workspace check</td>
+              </tr>
+              <tr>
+                <td data-label="App"><code>todo-api</code></td>
+                <td data-label="Google's door">Private</td>
+                <td data-label="The app's own door">None. Any caller Google lets in can read and delete every todo, so keep it private</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Choose a sign-in option</h3>
+        <p>
+          <code>app-starter</code> supports four. You pick one per environment in the settings file, and the rest of the app stays the same.
+        </p>
+
+        <div class="workbench" aria-label="Sign-in options">
+          <div class="workbench-toolbar">
+            <div class="segmented-control" role="tablist" aria-label="Sign-in option">
+              <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-auth="better-auth">Better Auth</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-auth="workos">WorkOS</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-auth="iap">Google only</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-auth="neon">Neon Auth</button>
+            </div>
+          </div>
+
+          <div class="auth-panel" id="auth-panel" aria-live="polite">
+            <h3 id="auth-title" style="margin-top: 0;"></h3>
+            <p id="auth-desc"></p>
+
+            <div class="auth-summary-grid">
+              <div>
+                <div class="auth-fact-label">Best for</div>
+                <div class="auth-fact-value" id="auth-fit"></div>
+              </div>
+              <div>
+                <div class="auth-fact-label">Accounts live in</div>
+                <div class="auth-fact-value" id="auth-accounts"></div>
+              </div>
+              <div>
+                <div class="auth-fact-label">You need</div>
+                <div class="auth-fact-value" id="auth-needs"></div>
+              </div>
+              <div>
+                <div class="auth-fact-label">Status</div>
+                <div class="auth-fact-value" id="auth-status"></div>
+              </div>
+            </div>
+
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-label">The auth part of the settings file</span>
+                <button type="button" class="copy-btn" data-copy-target="auth-config-code">Copy</button>
+              </div>
+              <pre><code id="auth-config-code"></code></pre>
+            </div>
+          </div>
+        </div>
+
+        <h3>How customers are kept apart</h3>
+        <dl class="invariant-list">
+          <div class="invariant-row">
+            <dt>Every request is checked</dt>
+            <dd>The server looks up the person's workspaces each time. Asking for one they don't belong to returns a 403.</dd>
+          </div>
+          <div class="invariant-row">
+            <dt>Features stay in one workspace</dt>
+            <dd>Your code receives an approved workspace and must include it in every query. A test signs up two users and proves they can't see each other's data.</dd>
+          </div>
+          <div class="invariant-row">
+            <dt>Accounts aren't merged by email</dt>
+            <dd>The same address from two sign-in services counts as two people. That stops someone taking over an account by claiming its email.</dd>
+          </div>
+          <div class="invariant-row">
+            <dt>Other sites are refused</dt>
+            <dd>When sign-in uses cookies, changes are accepted only from the app's own pages.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="doc-section" id="costs" data-search-terms="cost price pricing budget estimate calculator month neon cloud run railway render load balancer workos idle always on">
+        <h2>What it costs</h2>
+        <p>
+          Move the slider to estimate a month with staging and production for every app. The other two platforms are there for a rough comparison.
         </p>
 
         <div class="workbench" aria-label="Interactive monthly cost estimator">
           <div class="cost-controls">
             <div class="control-group full-span">
               <div class="control-label-row">
-                <label class="control-label" for="cost-apps">Deployed apps (staging + production each)</label>
+                <label class="control-label" for="cost-apps">Number of apps</label>
                 <span class="control-value" id="cost-apps-value">5 apps</span>
               </div>
               <input type="range" id="cost-apps" class="range-slider" min="1" max="15" step="1" value="5">
             </div>
 
             <div class="control-group">
-              <span class="control-label">Traffic and idle posture</span>
-              <div class="segmented-control" role="tablist" aria-label="Traffic mode">
-                <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-traffic="scale-to-zero">Scale to zero</button>
-                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-traffic="always-on">Always on</button>
+              <span class="control-label">When production is quiet</span>
+              <div class="segmented-control" role="tablist" aria-label="When production is quiet">
+                <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-traffic="scale-to-zero">Shut down</button>
+                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-traffic="always-on">Keep running</button>
               </div>
             </div>
 
             <div class="control-group full-span">
-              <span class="control-label">Auth provider</span>
-              <div class="segmented-control" role="tablist" aria-label="Auth provider pricing">
-                <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-cost-auth="included">better-auth / iap / neon ($0)</button>
-                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-cost-auth="workos-free">WorkOS AuthKit ($0)</button>
-                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-cost-auth="workos-sso">WorkOS + 1 SSO ($125)</button>
+              <span class="control-label">Sign-in</span>
+              <div class="segmented-control" role="tablist" aria-label="Sign-in cost">
+                <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-cost-auth="included">Better Auth, Google or Neon</button>
+                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-cost-auth="workos-free">WorkOS</button>
+                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-cost-auth="workos-sso">WorkOS with one company login</button>
               </div>
             </div>
 
             <div class="control-group full-span">
               <label class="checkbox-row">
                 <input type="checkbox" id="cost-lb">
-                <span>Add optional custom domain, External HTTPS Load Balancer, and Cloud IAP (+$18/mo base forwarding rule on GCP)</span>
+                <span>Add a load balancer for a custom domain and Google-only access ($18 a month)</span>
               </label>
             </div>
           </div>
@@ -472,8 +451,8 @@ jq -cn --arg rev "$CURRENT" \
             <div class="cost-bars">
               <div class="cost-bar-row">
                 <div class="cost-bar-name">
-                  Cloud Run + Neon
-                  <span class="cost-bar-sub" id="cr-subtitle">Terraform kit</span>
+                  This platform
+                  <span class="cost-bar-sub">Cloud Run + Neon</span>
                 </div>
                 <div class="cost-bar-track">
                   <div class="cost-bar-fill is-primary" id="bar-cloudrun" style="width: 30%;"></div>
@@ -487,7 +466,7 @@ jq -cn --arg rev "$CURRENT" \
               <div class="cost-bar-row">
                 <div class="cost-bar-name">
                   Railway
-                  <span class="cost-bar-sub">Pro seat + containers + Postgres</span>
+                  <span class="cost-bar-sub">Rough estimate</span>
                 </div>
                 <div class="cost-bar-track">
                   <div class="cost-bar-fill" id="bar-railway" style="width: 60%;"></div>
@@ -501,7 +480,7 @@ jq -cn --arg rev "$CURRENT" \
               <div class="cost-bar-row">
                 <div class="cost-bar-name">
                   Render
-                  <span class="cost-bar-sub">Pro seat + web + Postgres</span>
+                  <span class="cost-bar-sub">Rough estimate</span>
                 </div>
                 <div class="cost-bar-track">
                   <div class="cost-bar-fill" id="bar-render" style="width: 90%;"></div>
@@ -515,169 +494,317 @@ jq -cn --arg rev "$CURRENT" \
 
             <dl class="cost-breakdown">
               <div class="breakdown-item">
-                <dt>Neon Launch Postgres</dt>
+                <dt>Neon databases</dt>
                 <dd id="bd-neon">$0.00</dd>
               </div>
               <div class="breakdown-item">
-                <dt>Cloud Run + secrets + images</dt>
+                <dt>Google Cloud</dt>
                 <dd id="bd-gcp">$0.00</dd>
               </div>
               <div class="breakdown-item">
-                <dt>HTTPS LB + Cloud IAP</dt>
+                <dt>Load balancer</dt>
                 <dd id="bd-lb">$0.00</dd>
               </div>
               <div class="breakdown-item">
-                <dt>Auth provider</dt>
+                <dt>Sign-in</dt>
                 <dd id="bd-auth">$0.00</dd>
               </div>
             </dl>
 
             <p class="cost-footnote">
-              Estimates use approximate published list-price ranges in USD per month (Neon Launch at $0.106/CU-hr and $0.35/GB-mo, Cloud Run shared free tier plus request or 1-instance 24/7 compute, optional $18/mo GCP Global External HTTPS LB base rule, WorkOS AuthKit free up to 1M MAU and $125/mo per Enterprise SSO connection). Actual bills vary with traffic spikes, egress, backups, and measured active compute hours.
+              US dollars per month, using list prices collected in December 2026. Assumes Neon's Launch plan, 100,000 short requests and 2 GB of data per app, and 120 busy database hours in production plus 30 on staging. Real bills vary with traffic, downloads and backups.
             </p>
           </div>
         </div>
       </section>
 
-      <section class="doc-section" id="quickstart" data-search-terms="quickstart operations runbook make setup bash try.sh db:migrate reconcile-grants check.sh drill.sh local development">
-        <h2>Quickstart and operations runbook</h2>
+      <section class="doc-section" id="local" data-search-terms="local laptop development run test integration docker npm run local make setup make dev try.sh playwright migration database table">
+        <h2>Run and test an app locally</h2>
         <p>
-          Verify the full stack locally with Docker before touching Google Cloud or Neon. Every command below runs against disposable containers or read-only checks without modifying cloud state.
+          You need Docker and Node 24. Nothing here touches Google Cloud or Neon.
         </p>
 
-        <h3>Run the disposable app trial</h3>
+        <h3>Todo API</h3>
         <p>
-          Starts disposable Postgres, exercises two-user and multi-workspace isolation, builds production assets, and cleans up without opening host ports.
+          One command starts a fresh Postgres and the API. Ctrl+C stops both and deletes the data.
         </p>
         <div class="code-block">
           <div class="code-header">
-            <span class="code-label">app-template/</span>
-            <button type="button" class="copy-btn" data-copy-target="cmd-try">Copy</button>
+            <span class="code-label">todo-api</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-todo-local">Copy</button>
           </div>
-          <pre><code id="cmd-try">bash try.sh</code></pre>
+          <pre><code id="cmd-todo-local">npm run local
+
+# In another terminal
+curl http://127.0.0.1:8080/trpc/list</code></pre>
         </div>
 
-        <h3>Start local development</h3>
+        <h3>App Starter</h3>
         <p>
-          Creates ignored <code>config/local.json</code> with a generated cookie secret, initializes Postgres tables, runs typecheck plus unit tests plus production build, and starts Vite (port <code>5173</code>) proxying API traffic to Hono (port <code>8787</code>).
+          This also needs Make. Open <code>localhost:5173</code> and create an account with any email address, because nothing is sent to it. Your data stays until you delete it.
         </p>
         <div class="code-block">
           <div class="code-header">
-            <span class="code-label">app-template/</span>
-            <button type="button" class="copy-btn" data-copy-target="cmd-setup">Copy</button>
+            <span class="code-label">app-starter</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-starter-local">Copy</button>
           </div>
-          <pre><code id="cmd-setup">make setup
-make init
-make check
-make dev</code></pre>
+          <pre><code id="cmd-starter-local">make setup   # install packages and create local settings
+make init    # start Postgres and create the tables
+make dev     # start the app and reload when you edit</code></pre>
         </div>
 
-        <h3>Apply schema migrations and reconcile runtime grants</h3>
+        <h3>Before you push</h3>
         <p>
-          Run migrations before deploying code that depends on new tables or columns. Set <code>MIGRATION_DATABASE_URL</code> to a direct owner connection and <code>CONFIG_PATH</code> to the target environment's config. Without <code>MIGRATION_DATABASE_URL</code>, the script uses the database in that config. Include <code>--reconcile-grants</code> whenever running under a least-privilege <code>RUNTIME_ROLE</code> such as <code>app_runtime</code>.
+          The same tests run on GitHub before every staging release, and a failure stops it. They use their own throwaway database.
         </p>
         <div class="code-block">
           <div class="code-header">
-            <span class="code-label">app-template/</span>
-            <button type="button" class="copy-btn" data-copy-target="cmd-migrate">Copy</button>
+            <span class="code-label">Either app</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-test">Copy</button>
           </div>
-          <pre><code id="cmd-migrate">CONFIG_PATH="$CONFIG_FILE" MIGRATION_DATABASE_URL="$DIRECT_OWNER_URL" \
-  RUNTIME_ROLE="app_runtime" \
-  npm run db:migrate -- --apply --reconcile-grants</code></pre>
+          <pre><code id="cmd-test">npm run check              # quick checks
+npm run test:integration   # the real app against a real Postgres</code></pre>
         </div>
-
-        <h3>Validate Terraform modules, release worker, and analytics recovery</h3>
-        <p>
-          <code>infrastructure/check.sh</code> checks Terraform formatting, validates and tests every root and module, runs the release engine drill, and executes unit tests. <code>analytics-infrastructure/demo/drill.sh</code> proves Postgres writes continue while ClickHouse is offline and catch up on recovery.
+        <p class="muted-copy">
+          For <code>app-starter</code>, install the test browser once with <code>npx playwright install chromium</code>.
         </p>
-        <div class="code-block">
-          <div class="code-header">
-            <span class="code-label">infrastructure/ and analytics-infrastructure/</span>
-            <button type="button" class="copy-btn" data-copy-target="cmd-check">Copy</button>
-          </div>
-          <pre><code id="cmd-check">cd infrastructure && bash check.sh
-cd ../analytics-infrastructure && bash demo/drill.sh</code></pre>
-        </div>
+
+        <h3>Changing a database table</h3>
+        <p>
+          <strong>Update the database first, then push the code that needs it.</strong> Releases never change tables. Only add to them, because the old version may still be running while the new one starts.
+        </p>
       </section>
 
-      <section class="doc-section" id="serving" data-search-terms="serving documentation serve.ts cloudflare pages access github pages dockerfile caddyfile cloud run ingress-iap healthz">
-        <h2>Serving this documentation</h2>
+      <section class="doc-section" id="change" data-search-terms="change setting password secret config restore rollback undo go back earlier version check live traffic logs history gcloud call private app token">
+        <h2>Change or undo something</h2>
         <p>
-          This documentation site ships as a flat, zero-build directory (<code>index.html</code>, <code>styles.css</code>, <code>app.js</code>) alongside a zero-dependency Node 24 server and a production Caddy container image.
+          These commands need the <code>gcloud</code> and <code>jq</code> tools and access to the project. The infrastructure README has the values to fill in.
         </p>
-
-        <div class="serving-list">
-          <div class="serving-item">
-            <div>
-              <span class="serving-name">Local zero-setup</span>
-              <span class="serving-cost">Node 24, $0</span>
-            </div>
-            <p class="serving-desc">
-              Run <code>node serve.ts</code> in <code>docs-site/</code> and open <code>http://127.0.0.1:4173</code>. Enforces strict <code>path.resolve</code> traversal protection, security headers (<code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: no-referrer</code>, <code>X-Frame-Options: DENY</code>), and <code>GET /healthz</code> returning <code>200 ok</code>.
-            </p>
-          </div>
-
-          <div class="serving-item">
-            <div>
-              <span class="serving-name">Private team docs</span>
-              <span class="serving-cost">Cloudflare Pages + Access, $0</span>
-            </div>
-            <p class="serving-desc">
-              Connect <code>docs-site/</code> directly to Cloudflare Pages with no build command and output directory <code>.</code>, then place a Cloudflare Access policy in front for private team authentication up to 50 seats on the Free plan.
-            </p>
-          </div>
-
-          <div class="serving-item">
-            <div>
-              <span class="serving-name">Public static hosting</span>
-              <span class="serving-cost">GitHub Pages, $0</span>
-            </div>
-            <p class="serving-desc">
-              Publish <code>index.html</code>, <code>styles.css</code>, and <code>app.js</code> from a branch or GitHub Actions workflow artifact. No bundler or Node runtime is required at build time.
-            </p>
-          </div>
-
-          <div class="serving-item">
-            <div>
-              <span class="serving-name">Self-hosted on Cloud Run</span>
-              <span class="serving-cost">Bundled Dockerfile + ingress-iap</span>
-            </div>
-            <p class="serving-desc">
-              Build the bundled <code>Dockerfile</code> (<code>caddy:2-alpine</code> serving <code>/srv</code> on port <code>8080</code> with zstd/gzip compression, security headers, and <code>/healthz</code>) and deploy behind <code>infrastructure/modules/ingress-iap</code> for internal Google Workspace access.
-            </p>
-          </div>
-        </div>
-
         <div class="code-block">
           <div class="code-header">
-            <span class="code-label">docs-site/ local server and container build</span>
-            <button type="button" class="copy-btn" data-copy-target="cmd-serve">Copy</button>
+            <span class="code-label">Set these first</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-vars">Copy</button>
           </div>
-          <pre><code id="cmd-serve"># Local zero-dependency preview
-node serve.ts
+          <pre><code id="cmd-vars">APP=todo-api
+PROJECT=your-staging-project
+REGION=your-region</code></pre>
+        </div>
 
-# Build and test the production Caddy container on port 8080
-docker build -t cloud-run-kit-docs .
-docker run --rm -p 8080:8080 cloud-run-kit-docs</code></pre>
+        <h3>See what's live</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">The version getting traffic, then recent releases</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-live">Copy</button>
+          </div>
+          <pre><code id="cmd-live">gcloud run services describe "$APP" --project="$PROJECT" --region="$REGION" \
+  --format='yaml(status.traffic)'
+
+gcloud logging read \
+  "resource.labels.service_name=\"$APP-releases\" AND jsonPayload.event=~\"^RELEASE_\"" \
+  --project="$PROJECT" --freshness=1d --limit=5 \
+  --format='table(timestamp,jsonPayload.event,jsonPayload.kind,jsonPayload.reason)'</code></pre>
+        </div>
+
+        <h3>Change a setting or password</h3>
+        <p>
+          Each version of the secret is the whole settings file, so start from the current one. <strong>Uploading it starts a release straight away.</strong> Nothing is rebuilt.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Download, edit, upload, delete the local copy</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-setting">Copy</button>
+          </div>
+          <pre><code id="cmd-setting">FILE=$(mktemp)
+gcloud secrets versions access latest --secret="$APP-config" --project="$PROJECT" &gt; "$FILE"
+"${EDITOR:-nano}" "$FILE"
+gcloud secrets versions add "$APP-config" --project="$PROJECT" --data-file="$FILE"
+rm "$FILE"</code></pre>
+        </div>
+        <p>
+          There's no GitHub job for this kind of release, so check what's live afterwards. If the last upload was rejected, <code>latest</code> is the rejected file, so fix it before you upload again.
+        </p>
+        <p>
+          <strong>Adding a new required setting takes three steps</strong>, because a release changes the code or the settings but never both:
+        </p>
+        <ol>
+          <li>Release code that works with and without it.</li>
+          <li>Add the setting.</li>
+          <li>Later, release code that requires it.</li>
+        </ol>
+
+        <h3>Go back to an earlier version</h3>
+        <p>
+          The worker remembers up to 250 combinations of code and settings that ran successfully. Pick a <code>digest</code> from the list and ask for it back. You need permission to publish to the app's restore topic.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">List earlier versions, oldest first</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-history">Copy</button>
+          </div>
+          <pre><code id="cmd-history">gcloud storage cat "gs://$PROJECT-$APP-releases/state.json" | jq -c '.history[]'</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Restore one</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-restore">Copy</button>
+          </div>
+          <pre><code id="cmd-restore">DIGEST=sha256:...
+CURRENT=$(gcloud run services describe "$APP" --project="$PROJECT" --region="$REGION" \
+  --format='value(status.traffic[0].revisionName)')
+
+gcloud pubsub topics publish "$APP-restore" --project="$PROJECT" --message="$(
+  jq -cn --arg app "$APP" --arg rev "$CURRENT" --arg digest "$DIGEST" \
+    '{app:$app, environment:"staging", expectedRevision:$rev, digest:$digest}')"</code></pre>
+        </div>
+        <p>
+          Revert the bad commit too, or the next push will release it again. Going back changes the app only. It doesn't undo changes to its database.
+        </p>
+      </section>
+
+      <section class="doc-section" id="new-app" data-search-terms="new app add create service sample template hono trpc mcp mastra agent deploy register workflow smoke_check">
+        <h2>Add a new app</h2>
+        <p>
+          Start from whatever is closest to what you're building.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>You're building</th><th>Copy</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="You're building">A product with a UI and accounts</td><td data-label="Copy"><code>app-starter</code></td></tr>
+              <tr><td data-label="You're building">A simple web API</td><td data-label="Copy">The <code>hono</code> sample</td></tr>
+              <tr><td data-label="You're building">An API for a TypeScript app</td><td data-label="Copy">The <code>trpc</code> sample, or <code>todo-api</code></td></tr>
+              <tr><td data-label="You're building">Tools for an AI assistant</td><td data-label="Copy">The <code>mcp</code> sample</td></tr>
+              <tr><td data-label="You're building">An AI agent with memory</td><td data-label="Copy">The <code>mastra</code> sample</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The samples live in the <code>neon-labs</code> folder of the infrastructure repository. You can run one as the platform would, with only Docker:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">cloud-run-infrastructure</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-sample">Copy</button>
+          </div>
+          <pre><code id="cmd-sample">bash neon-labs/try-platform.sh trpc</code></pre>
+        </div>
+
+        <h3>Put it on staging</h3>
+        <p>
+          The full instructions are in <code>neon-labs/DEPLOY.md</code>. In outline:
+        </p>
+        <ol>
+          <li><strong>Describe it.</strong> Add a folder under <code>apps</code> with its name, repository and scaling limits.</li>
+          <li><strong>Allow its repository.</strong> Add it to the list in <code>bootstrap</code>, which lets it publish images.</li>
+          <li><strong>Create it.</strong> Apply Terraform, set up its database, upload its settings and push a first image. Apply again to start the service and its release worker.</li>
+          <li><strong>Turn on releases.</strong> Add a workflow like the one below to the app's repository.</li>
+        </ol>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">.github/workflows/build.yml, the release part</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-workflow">Copy</button>
+          </div>
+          <pre><code id="cmd-workflow">release:
+  permissions:
+    contents: read
+    id-token: write
+  uses: OWNER/cloud-run-infrastructure/.github/workflows/release.yml@FULL_COMMIT_SHA
+  with:
+    app: todo-api
+    smoke_check: todo</code></pre>
+        </div>
+        <p>
+          The commit must match the approved one in <code>bootstrap</code>, or Google refuses the sign-in. Leave out <code>smoke_check</code> if your app doesn't have one yet. The release then confirms that the version is live and says the check was skipped.
+        </p>
+      </section>
+
+      <section class="doc-section" id="maintain" data-search-terms="maintain platform terraform plan apply bootstrap modules web-app release-events ingress-iap check.sh drill secrets custom domain iap analytics">
+        <h2>Look after the platform</h2>
+        <p>
+          Terraform creates each app's service, access and alerts. After the first version, the release worker alone decides which code and settings are live, so a later <code>terraform apply</code> can't undo a release.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">cloud-run-infrastructure</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-maintain">Copy</button>
+          </div>
+          <pre><code id="cmd-maintain">bash check.sh           # every check, with no cloud access needed
+node release/drill.ts   # watch the release logic handle good and bad versions</code></pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Folder</th><th>What it does</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Folder"><code>apps</code></td><td data-label="What it does">One folder per app, with its staging and production setup</td></tr>
+              <tr><td data-label="Folder"><code>bootstrap</code></td><td data-label="What it does">What all apps share, such as image storage and GitHub's access</td></tr>
+              <tr><td data-label="Folder"><code>modules</code></td><td data-label="What it does">The reusable Terraform behind every app</td></tr>
+              <tr><td data-label="Folder"><code>release</code></td><td data-label="What it does">The release worker, in TypeScript with no packages or build step</td></tr>
+              <tr><td data-label="Folder"><code>neon-labs</code></td><td data-label="What it does">Sample services to copy</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Rules that keep it safe</h3>
+        <ul>
+          <li><strong>Read the plan before you apply it.</strong> Stop if it removes or replaces something you didn't expect.</li>
+          <li><strong>A change in <code>modules</code> affects every app.</strong> Plan each one.</li>
+          <li><strong>Keep secrets in Secret Manager.</strong> They never belong in Git, Terraform or logs.</li>
+          <li><strong>GitHub holds no Google key.</strong> It signs in for a few minutes at a time, limited to one app and one approved workflow.</li>
+        </ul>
+
+        <h3>Ready, but not switched on</h3>
+        <p>
+          The repository also includes production folders, a load balancer for custom domains and Google-only access, and a plan for running reports on a home server. None of them has been deployed.
+        </p>
+      </section>
+
+      <section class="doc-section" id="troubleshooting" data-search-terms="troubleshooting error problem fail CANDIDATE_FAILED SMOKE_FAILED SERVING_DRIFT STALE_BUILD STALE_RESTORE CONFIG_VALIDATION_FAILED 401 403 404 healthz slow vpn docker">
+        <h2>Fix a problem</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>What you see</th><th>What to do</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="What you see"><code>CANDIDATE_FAILED</code></td><td data-label="What to do">The new version didn't start, and the old one is still serving. Look for <code>CONFIG_VALIDATION_FAILED</code> in the app's logs, then check its settings and database</td></tr>
+              <tr><td data-label="What you see"><code>SMOKE_FAILED</code></td><td data-label="What to do">The new version is live, but its check failed. Look at the app's logs, and <a href="#change">go back</a> if needed</td></tr>
+              <tr><td data-label="What you see"><code>STALE_BUILD</code></td><td data-label="What to do">The request waited over an hour. Push again</td></tr>
+              <tr><td data-label="What you see"><code>STALE_RESTORE</code></td><td data-label="What to do">Another release went live first. Look up the current version and send the request again</td></tr>
+              <tr><td data-label="What you see"><code>SERVING_DRIFT</code></td><td data-label="What to do">Someone changed the service by hand, so the worker stopped. Follow the recovery steps in <code>docs/releases.md</code></td></tr>
+              <tr><td data-label="What you see">GitHub can't sign in to Google</td><td data-label="What to do">The workflow commit in <code>build.yml</code> and in <code>bootstrap</code> must match</td></tr>
+              <tr><td data-label="What you see">401 or 403 from an app</td><td data-label="What to do">Send a fresh Google identity token, and check that you have the Cloud Run Invoker role</td></tr>
+              <tr><td data-label="What you see">404 from <code>/healthz</code></td><td data-label="What to do">Expected from outside, because Google reserves that path</td></tr>
+              <tr><td data-label="What you see">The first request is slow</td><td data-label="What to do">The app was idle and had to start. You can keep one copy running, which costs more</td></tr>
+              <tr><td data-label="What you see">A Docker build or database stalls locally</td><td data-label="What to do">Your VPN may be blocking Docker's network. Disconnect and try again</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
       <footer class="site-footer">
-        <span>Cloud Run starter kit documentation</span>
-        <span>Zero-build static site, Node 24 and Caddy ready</span>
+        <span>Cloud Run platform guide</span>
+        <span>Updated December 2026</span>
       </footer>
     </main>
 
     <aside class="toc" aria-label="On this page">
       <p class="toc-title">On this page</p>
       <ul class="toc-list">
-        <li><a class="toc-link is-active" href="#overview" data-toc-target="overview">Overview and architecture</a></li>
-        <li><a class="toc-link" href="#auth" data-toc-target="auth">Pluggable auth and tenants</a></li>
-        <li><a class="toc-link" href="#releases" data-toc-target="releases">Immutable release engine</a></li>
-        <li><a class="toc-link" href="#terraform" data-toc-target="terraform">Terraform and Cloud IAP</a></li>
-        <li><a class="toc-link" href="#costs" data-toc-target="costs">Monthly cost estimator</a></li>
-        <li><a class="toc-link" href="#quickstart" data-toc-target="quickstart">Quickstart and runbook</a></li>
-        <li><a class="toc-link" href="#serving" data-toc-target="serving">Serving this documentation</a></li>
+        <li><a class="toc-link is-active" href="#overview" data-toc-target="overview">Overview</a></li>
+        <li><a class="toc-link" href="#releases" data-toc-target="releases">How a release works</a></li>
+        <li><a class="toc-link" href="#auth" data-toc-target="auth">Sign-in and access</a></li>
+        <li><a class="toc-link" href="#costs" data-toc-target="costs">What it costs</a></li>
+        <li><a class="toc-link" href="#local" data-toc-target="local">Run and test locally</a></li>
+        <li><a class="toc-link" href="#change" data-toc-target="change">Change or undo something</a></li>
+        <li><a class="toc-link" href="#new-app" data-toc-target="new-app">Add a new app</a></li>
+        <li><a class="toc-link" href="#maintain" data-toc-target="maintain">Look after the platform</a></li>
+        <li><a class="toc-link" href="#troubleshooting" data-toc-target="troubleshooting">Fix a problem</a></li>
       </ul>
     </aside>
   </div>

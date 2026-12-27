@@ -943,7 +943,7 @@ pre code {
 
 .release-progress {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 18px;
 }
@@ -1471,5 +1471,48 @@ th.num {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* Keep short names whole, and stack table rows on phones */
+td code {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  thead {
+    display: none;
+  }
+
+  tr,
+  td {
+    display: block;
+  }
+
+  tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  td {
+    padding: 3px 14px;
+    border: 0;
+  }
+
+  td:first-child {
+    font-weight: 700;
+  }
+
+  td:nth-child(n + 2)::before {
+    content: attr(data-label);
+    display: block;
+    margin-top: 6px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
   }
 }
