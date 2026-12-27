@@ -117,7 +117,7 @@ const AUTH_PROVIDERS = {
     fit: "Most products",
     accounts: "The app's own database",
     needs: "An ID and secret from Google, and a random secret of at least 32 characters for each environment",
-    status: "In use on staging and on your laptop. Google isn't set up on staging yet",
+    status: "In use on staging and on your laptop",
     config: `"auth": {
   "provider": "better-auth",
   "baseUrl": "https://app.example.com",
