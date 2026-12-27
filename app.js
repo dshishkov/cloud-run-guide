@@ -184,7 +184,7 @@ const RELEASE_STAGES = [
   {
     title: "GitHub builds the container",
     desc: "The build makes one container image and saves it with an exact fingerprint. Every later step uses that fingerprint, so nothing can be swapped along the way.",
-    note: "Your code never runs with access to Google Cloud during the build.",
+    note: "Steps that haven't changed, such as installing packages, are reused from the last build. Your code never has access to Google Cloud here.",
     state: [
       ["Where", "GitHub"],
       ["Serving", "The old version"],

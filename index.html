@@ -750,6 +750,11 @@ node release/drill.ts   # watch the release logic handle good and bad versions</
           </table>
         </div>
 
+        <h3>Update the release worker</h3>
+        <p>
+          Push a change to its code on <code>main</code>, and GitHub tests it and publishes a new image. <strong>The running worker doesn't change yet.</strong> To switch, copy the image's fingerprint from the job summary into <code>release/worker-versions.json</code>, then plan and apply each app.
+        </p>
+
         <h3>Rules that keep it safe</h3>
         <ul>
           <li><strong>Read the plan before you apply it.</strong> Stop if it removes or replaces something you didn't expect.</li>
