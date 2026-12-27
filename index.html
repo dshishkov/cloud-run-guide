@@ -114,6 +114,7 @@
           <li><a class="sidebar-link" href="#local" data-nav-target="local">Run and test locally</a></li>
           <li><a class="sidebar-link" href="#google-sign-in" data-nav-target="google-sign-in">Set up Google sign-in</a></li>
           <li><a class="sidebar-link" href="#change" data-nav-target="change">Change or undo something</a></li>
+          <li><a class="sidebar-link" href="#choose" data-nav-target="choose">Choose a starting point</a></li>
           <li><a class="sidebar-link" href="#new-app" data-nav-target="new-app">Add a new app</a></li>
           <li><a class="sidebar-link" href="#postgres" data-nav-target="postgres">Use another Postgres</a></li>
           <li><a class="sidebar-link" href="#maintain" data-nav-target="maintain">Look after the platform</a></li>
@@ -777,22 +778,11 @@ gcloud pubsub topics publish "$APP-restore" --project="$PROJECT" --message="$(
         </p>
       </section>
 
-      <section class="doc-section" id="new-app" data-search-terms="new app add create service sample template choose start cli wizard questions skill agent recommend hono trpc mcp mastra agent deploy register workflow smoke_check">
-        <h2>Add a new app</h2>
+      <section class="doc-section" id="choose" data-search-terms="choose template starting point sample cli wizard questions advice recommend combine skill agent claude code codex antigravity gemini start-app install personal any folder hono trpc mcp mastra app-starter todo-api">
+        <h2>Choose a starting point</h2>
         <p>
-          Start from whatever is closest to what you're building. Not sure? This asks a few questions and suggests a template, or several if you need them. It only gives advice, so nothing is created.
+          Every new app starts as a copy of a template. If you know what you want, pick it here:
         </p>
-        <div class="code-block">
-          <div class="code-header">
-            <span class="code-label">cloud-run-infrastructure, needs Node 24</span>
-            <button type="button" class="copy-btn" data-copy-target="cmd-start">Copy</button>
-          </div>
-          <pre><code id="cmd-start">node start/cli.ts</code></pre>
-        </div>
-        <p>
-          You can also open the repository in Claude Code or Codex and say what you want to build. The <code>start-app</code> skill asks the same questions, then copies the template if you agree.
-        </p>
-        <h3>The short version</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -808,6 +798,54 @@ gcloud pubsub topics publish "$APP-restore" --project="$PROJECT" --message="$(
           </table>
         </div>
 
+        <h3>Get a suggestion</h3>
+        <p>
+          Not sure, or need more than one? Run this and answer a few questions about what you're building, sign-in and the database:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">cloud-run-infrastructure, needs Node 24</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-start">Copy</button>
+          </div>
+          <pre><code id="cmd-start">node start/cli.ts</code></pre>
+        </div>
+        <p>
+          It suggests the closest template, or several and which to build first. You also get the commands to copy and try each one, and a list of what you'd have to add yourself. <strong>It only gives advice</strong>, so nothing is created or changed.
+        </p>
+
+        <h3>Let an AI agent do it</h3>
+        <p>
+          Open the infrastructure repository in Claude Code, Codex or Antigravity and say what you want to build. For example, "I want a customer portal where people log in and chat with an AI. What should I start from?" You can also call the skill by name, with <code>/start-app</code> in Claude Code and Antigravity, or <code>$start-app</code> in Codex.
+        </p>
+        <ol>
+          <li><strong>It asks</strong> only what you haven't said yet.</li>
+          <li><strong>It explains</strong> what to start from, and what's missing.</li>
+          <li><strong>It copies the template</strong> and tries it on your machine, if you agree.</li>
+          <li><strong>It checks with you again</strong> before anything touches GitHub or the cloud, or costs money.</li>
+        </ol>
+        <p>
+          To use the skill from any folder, link it into your personal skills once, then start a new session:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">cloud-run-infrastructure</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-skill">Copy</button>
+          </div>
+          <pre><code id="cmd-skill">for folder in ~/.agents/skills ~/.claude/skills ~/.gemini/config/skills; do
+  mkdir -p "$folder"
+  ln -sfn "$PWD/.agents/skills/start-app" "$folder/start-app"
+done</code></pre>
+        </div>
+        <p class="muted-copy">
+          The folders are for Codex, Claude Code and Antigravity, in that order. Keep the repository somewhere permanent, because the links point at it and new apps are copied next to it. <code>git pull</code> updates the skill and the templates together.
+        </p>
+      </section>
+
+      <section class="doc-section" id="new-app" data-search-terms="new app add create service sample deploy register workflow smoke_check staging bootstrap">
+        <h2>Add a new app</h2>
+        <p>
+          First <a href="#choose">choose a starting point</a> and copy it. These steps then put it on the platform.
+        </p>
         <p>
           The samples live in the <code>neon-labs</code> folder of the infrastructure repository. You can run one as the platform would, with only Docker:
         </p>
@@ -1013,6 +1051,7 @@ node release/drill.ts   # watch the release logic handle good and bad versions</
         <li><a class="toc-link" href="#costs" data-toc-target="costs">What it costs</a></li>
         <li><a class="toc-link" href="#local" data-toc-target="local">Run and test locally</a></li>
         <li><a class="toc-link" href="#change" data-toc-target="change">Change or undo something</a></li>
+        <li><a class="toc-link" href="#choose" data-toc-target="choose">Choose a starting point</a></li>
         <li><a class="toc-link" href="#new-app" data-toc-target="new-app">Add a new app</a></li>
         <li><a class="toc-link" href="#maintain" data-toc-target="maintain">Look after the platform</a></li>
         <li><a class="toc-link" href="#troubleshooting" data-toc-target="troubleshooting">Fix a problem</a></li>
