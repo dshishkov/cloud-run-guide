@@ -829,7 +829,10 @@ gcloud pubsub topics publish "$APP-restore" --project="$PROJECT" --message="$(
           <li><strong>It checks with you again</strong> before anything touches GitHub or the cloud, or costs money.</li>
         </ol>
         <p>
-          To use the skill from any folder, link it into your personal skills once, then start a new session:
+          Two more skills work with the Paper design tool. <code>design-app</code> draws the screens, and <code>implement-design</code> builds the design you approve.
+        </p>
+        <p>
+          To use the skills from any folder, link them into your personal skills once, then start a new session:
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -838,11 +841,13 @@ gcloud pubsub topics publish "$APP-restore" --project="$PROJECT" --message="$(
           </div>
           <pre><code id="cmd-skill">for folder in ~/.agents/skills ~/.claude/skills ~/.gemini/config/skills; do
   mkdir -p "$folder"
-  ln -sfn "$PWD/.agents/skills/start-app" "$folder/start-app"
+  for skill in start-app design-app implement-design; do
+    ln -sfn "$PWD/.agents/skills/$skill" "$folder/$skill"
+  done
 done</code></pre>
         </div>
         <p class="muted-copy">
-          The folders are for Codex, Claude Code and Antigravity, in that order. Keep the repository somewhere permanent, because the links point at it and new apps are copied next to it. <code>git pull</code> updates the skill and the templates together.
+          The folders are for Codex, Claude Code and Antigravity, in that order. Keep the repository somewhere permanent, because the links point at it and new apps are copied next to it. <code>git pull</code> updates the skills and the templates together.
         </p>
       </section>
 
@@ -985,7 +990,7 @@ echo "Copied"
         </p>
       </section>
 
-      <section class="doc-section" id="maintain" data-search-terms="maintain platform terraform plan apply bootstrap modules web-app release-events ingress-iap check.sh drill secrets custom domain iap analytics">
+      <section class="doc-section" id="maintain" data-search-terms="maintain platform shared project terraform plan apply bootstrap modules web-app release-events ingress-iap check.sh drill secrets custom domain iap analytics">
         <h2>Look after the platform</h2>
         <p>
           Terraform creates each app's service, access and alerts. After the first version, the release worker alone decides which code and settings are live, so a later <code>terraform apply</code> can't undo a release.
@@ -1014,6 +1019,23 @@ node release/drill.ts   # watch the release logic handle good and bad versions</
           </table>
         </div>
 
+        <h3>Which Google project holds what</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Project</th><th>What it holds</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Project">Shared</td><td data-label="What it holds">Images, Terraform's records and GitHub's permission to publish images</td></tr>
+              <tr><td data-label="Project">Staging</td><td data-label="What it holds">The test versions of the apps, with their settings, release workers and alerts</td></tr>
+              <tr><td data-label="Project">Production</td><td data-label="What it holds">The live versions, once you set them up. They run the exact image that staging tested</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          This keeps anything production relies on out of staging. <strong>Don't change the shared project's name in the settings by itself</strong>, because the release worker refuses images from a new address. The steps for moving are in <code>docs/releases.md</code>.
+        </p>
+
         <h3>Update the release worker</h3>
         <p>
           Push a change to its code on <code>main</code>, and GitHub tests it and publishes a new image. <strong>The running worker doesn't change yet.</strong> To switch, copy the image's fingerprint from the job summary into <code>release/worker-versions.json</code>, then plan and apply each app.
@@ -1033,7 +1055,7 @@ node release/drill.ts   # watch the release logic handle good and bad versions</
         </p>
       </section>
 
-      <section class="doc-section" id="troubleshooting" data-search-terms="troubleshooting error problem fail CANDIDATE_FAILED SMOKE_FAILED SERVING_DRIFT STALE_BUILD STALE_RESTORE CONFIG_VALIDATION_FAILED 401 403 404 healthz slow vpn docker">
+      <section class="doc-section" id="troubleshooting" data-search-terms="troubleshooting error problem fail CANDIDATE_FAILED SMOKE_FAILED SERVING_DRIFT STALE_BUILD STALE_RESTORE IMAGE_DRIFT STATE_SCOPE CONFIG_VALIDATION_FAILED 401 403 404 healthz slow vpn docker">
         <h2>Fix a problem</h2>
         <div class="table-wrap">
           <table>
@@ -1047,6 +1069,8 @@ node release/drill.ts   # watch the release logic handle good and bad versions</
               <tr><td data-label="What you see"><code>STALE_RESTORE</code></td><td data-label="What to do">Another release went live first. Look up the current version and send the request again</td></tr>
               <tr><td data-label="What you see"><code>SERVING_DRIFT</code></td><td data-label="What to do">Someone changed the service by hand, so the worker stopped. Follow the recovery steps in <code>docs/releases.md</code></td></tr>
               <tr><td data-label="What you see">GitHub can't sign in to Google</td><td data-label="What to do">The workflow commit in <code>build.yml</code> and in <code>bootstrap</code> must match</td></tr>
+              <tr><td data-label="What you see">GitHub signs in, then gets a 403 asking for a release</td><td data-label="What to do">Pub/Sub must be on in the shared project. Applying <code>bootstrap</code> turns it on</td></tr>
+              <tr><td data-label="What you see"><code>IMAGE_DRIFT</code> or <code>STATE_SCOPE</code></td><td data-label="What to do">The app's image address changed. Follow "Move images to another project" in <code>docs/releases.md</code></td></tr>
               <tr><td data-label="What you see">401 or 403 from an app</td><td data-label="What to do">For a private app, send a fresh Google identity token, and check that you have the Cloud Run Invoker role</td></tr>
               <tr><td data-label="What you see">401 that mentions <code>X-Api-Key</code></td><td data-label="What to do">The access key for <code>todo-api</code> is missing or wrong. It's in the app's settings</td></tr>
               <tr><td data-label="What you see"><code>redirect_uri_mismatch</code> from Google</td><td data-label="What to do">Add the app's exact redirect address to the <a href="#google-sign-in">Google client</a>. Changes can take a few minutes</td></tr>
