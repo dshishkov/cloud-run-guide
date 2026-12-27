@@ -202,7 +202,7 @@
           </table>
         </div>
         <p>
-          Both run on staging, and both are private. <strong>Production isn't set up yet.</strong>
+          Both run on staging. <code>app-starter</code> opens in a browser, and only people on its guest list can sign in. <code>todo-api</code> is private. <strong>Production isn't set up yet.</strong>
         </p>
 
         <h3>What each app gets</h3>
@@ -326,8 +326,8 @@
             <tbody>
               <tr>
                 <td data-label="App"><code>app-starter</code></td>
-                <td data-label="Google's door">Private on staging</td>
-                <td data-label="The app's own door">Google or another login, then a workspace check</td>
+                <td data-label="Google's door">Open on staging, so a browser can load it</td>
+                <td data-label="The app's own door">Google sign-in, a guest list, then a workspace check</td>
               </tr>
               <tr>
                 <td data-label="App"><code>todo-api</code></td>
@@ -595,7 +595,7 @@ npm run test:integration   # the real app against a real Postgres</code></pre>
         </p>
       </section>
 
-      <section class="doc-section" id="google-sign-in" data-search-terms="google github sign-in login oauth client id secret redirect uri callback social provider microsoft okta discord same email account linking merge password redirect_uri_mismatch test account">
+      <section class="doc-section" id="google-sign-in" data-search-terms="guest list allowed emails domains limit google github sign-in login oauth client id secret redirect uri callback social provider microsoft okta discord same email account linking merge password redirect_uri_mismatch test account">
         <h2>Set up Google sign-in</h2>
         <p>
           <code>app-starter</code> has Google sign-in built in. It needs an ID and a secret from Google, and you add those to its settings. No code changes.
@@ -633,7 +633,23 @@ https://app.example.com/api/auth/callback/google</code></pre>
           The button appears as soon as the settings are live. Remove the block and it disappears.
         </p>
         <p>
-          <strong>A private app can't be opened in a browser</strong>, so nobody can use the button until the app has a public address or a load balancer. If you make it public and chose <em>External</em>, anyone with a Google account can create an account.
+          <strong>A private app can't be opened in a browser</strong>, so nobody can use the button until you open the app with <code>public_access = true</code> in its Terraform settings. Add a guest list first.
+        </p>
+
+        <h3>Limit who can sign in</h3>
+        <p>
+          Without a guest list, anyone with a Google account can create an account. Add either list, or both. Someone needs to match only one:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Inside auth</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-guest-list">Copy</button>
+          </div>
+          <pre><code id="cmd-guest-list">"allowedEmails": ["you@example.com"],
+"allowedDomains": ["example.com"]</code></pre>
+        </div>
+        <p>
+          Everyone else is refused. Taking someone off locks them out as soon as the new settings are live, and keeps their data.
         </p>
 
         <h3>Add GitHub or another provider</h3>
@@ -670,7 +686,7 @@ export const SOCIAL_NAMES = {
 };</code></pre>
         </div>
         <p>
-          A company's own sign-in, such as Okta or Microsoft Entra, needs settings only. The full steps are in <code>config/sign-in.md</code> in the app's repository.
+          A company's own sign-in, such as Okta, needs settings only. It must confirm each email address. For Microsoft Entra, use the WorkOS option. The full steps are in <code>config/sign-in.md</code> in the app's repository.
         </p>
       </section>
 
@@ -882,9 +898,10 @@ node release/drill.ts   # watch the release logic handle good and bad versions</
               <tr><td data-label="What you see"><code>STALE_RESTORE</code></td><td data-label="What to do">Another release went live first. Look up the current version and send the request again</td></tr>
               <tr><td data-label="What you see"><code>SERVING_DRIFT</code></td><td data-label="What to do">Someone changed the service by hand, so the worker stopped. Follow the recovery steps in <code>docs/releases.md</code></td></tr>
               <tr><td data-label="What you see">GitHub can't sign in to Google</td><td data-label="What to do">The workflow commit in <code>build.yml</code> and in <code>bootstrap</code> must match</td></tr>
-              <tr><td data-label="What you see">401 or 403 from an app</td><td data-label="What to do">Send a fresh Google identity token, and check that you have the Cloud Run Invoker role</td></tr>
+              <tr><td data-label="What you see">401 or 403 from an app</td><td data-label="What to do">For a private app, send a fresh Google identity token, and check that you have the Cloud Run Invoker role</td></tr>
               <tr><td data-label="What you see">401 that mentions <code>X-Api-Key</code></td><td data-label="What to do">The access key for <code>todo-api</code> is missing or wrong. It's in the app's settings</td></tr>
               <tr><td data-label="What you see"><code>redirect_uri_mismatch</code> from Google</td><td data-label="What to do">Add the app's exact redirect address to the <a href="#google-sign-in">Google client</a>. Changes can take a few minutes</td></tr>
+              <tr><td data-label="What you see">"Not on this app's guest list"</td><td data-label="What to do">Add the address to <a href="#google-sign-in">the list</a> in the app's settings</td></tr>
               <tr><td data-label="What you see">"Sign-in isn't set up yet"</td><td data-label="What to do">The settings have no provider. <a href="#google-sign-in">Add Google</a></td></tr>
               <tr><td data-label="What you see">404 from <code>/healthz</code></td><td data-label="What to do">Expected from outside, because Google reserves that path</td></tr>
               <tr><td data-label="What you see">The first request is slow</td><td data-label="What to do">The app was idle and had to start. You can keep one copy running, which costs more</td></tr>
