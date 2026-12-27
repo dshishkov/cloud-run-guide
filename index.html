@@ -112,6 +112,7 @@
         <p class="sidebar-group-title">How to</p>
         <ul class="sidebar-list">
           <li><a class="sidebar-link" href="#local" data-nav-target="local">Run and test locally</a></li>
+          <li><a class="sidebar-link" href="#google-sign-in" data-nav-target="google-sign-in">Set up Google sign-in</a></li>
           <li><a class="sidebar-link" href="#change" data-nav-target="change">Change or undo something</a></li>
           <li><a class="sidebar-link" href="#new-app" data-nav-target="new-app">Add a new app</a></li>
           <li><a class="sidebar-link" href="#maintain" data-nav-target="maintain">Look after the platform</a></li>
@@ -311,7 +312,7 @@
         </p>
       </section>
 
-      <section class="doc-section" id="auth" data-search-terms="sign-in login auth authentication access better-auth workos iap neon workspace tenant private 403 token sso security">
+      <section class="doc-section" id="auth" data-search-terms="sign-in login auth authentication access better-auth workos iap neon google github same email merge linking workspace tenant private 403 token sso security">
         <h2>Sign-in and access</h2>
         <p>
           There are two separate doors. Google decides who may reach an app at all. Then the app decides who the person is and what they may see.
@@ -326,12 +327,12 @@
               <tr>
                 <td data-label="App"><code>app-starter</code></td>
                 <td data-label="Google's door">Private on staging</td>
-                <td data-label="The app's own door">Email and password, then a workspace check</td>
+                <td data-label="The app's own door">Google or another login, then a workspace check</td>
               </tr>
               <tr>
                 <td data-label="App"><code>todo-api</code></td>
                 <td data-label="Google's door">Private</td>
-                <td data-label="The app's own door">None. Any caller Google lets in can read and delete every todo, so keep it private</td>
+                <td data-label="The app's own door">An access key in every request. There are no separate users, so anyone with the key can read and delete every todo</td>
               </tr>
             </tbody>
           </table>
@@ -385,6 +386,28 @@
           </div>
         </div>
 
+        <h3>One email address is one person</h3>
+        <p>
+          With Better Auth, someone who signs in with Google today and GitHub tomorrow gets the same account. Both must have confirmed the same email address.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Situation</th><th>Result</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Situation">Same email, different provider</td><td data-label="Result">Same account and data</td></tr>
+              <tr><td data-label="Situation">Different emails</td><td data-label="Result">Separate accounts</td></tr>
+              <tr><td data-label="Situation">The provider hasn't confirmed the email</td><td data-label="Result">Refused, so nobody gets in by typing someone else's address</td></tr>
+              <tr><td data-label="Situation">A second Google login with the same email</td><td data-label="Result">Refused. It usually means a work address was given to a new person</td></tr>
+              <tr><td data-label="Situation">They change their email at Google</td><td data-label="Result">They keep their account</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Switching between the four options above is different: everyone starts with a new account.
+        </p>
+
         <h3>How customers are kept apart</h3>
         <dl class="invariant-list">
           <div class="invariant-row">
@@ -394,10 +417,6 @@
           <div class="invariant-row">
             <dt>Features stay in one workspace</dt>
             <dd>Your code receives an approved workspace and must include it in every query. A test signs up two users and proves they can't see each other's data.</dd>
-          </div>
-          <div class="invariant-row">
-            <dt>Accounts aren't merged by email</dt>
-            <dd>The same address from two sign-in services counts as two people. That stops someone taking over an account by claiming its email.</dd>
           </div>
           <div class="invariant-row">
             <dt>Other sites are refused</dt>
@@ -536,12 +555,13 @@
           <pre><code id="cmd-todo-local">npm run local
 
 # In another terminal
-curl http://127.0.0.1:8080/trpc/list</code></pre>
+curl -H 'X-Api-Key: local-key-for-the-disposable-database' \
+  http://127.0.0.1:8080/trpc/list</code></pre>
         </div>
 
         <h3>App Starter</h3>
         <p>
-          This also needs Make. Open <code>localhost:5173</code> and create an account with any email address, because nothing is sent to it. Your data stays until you delete it.
+          This also needs Make. Open <code>localhost:5173</code> and enter any email address under <strong>Local test account</strong>. Nothing is sent to it, and these accounts work only on your laptop. Your data stays until you delete it.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -572,6 +592,85 @@ npm run test:integration   # the real app against a real Postgres</code></pre>
         <h3>Changing a database table</h3>
         <p>
           <strong>Update the database first, then push the code that needs it.</strong> Releases never change tables. Only add to them, because the old version may still be running while the new one starts.
+        </p>
+      </section>
+
+      <section class="doc-section" id="google-sign-in" data-search-terms="google github sign-in login oauth client id secret redirect uri callback social provider microsoft okta discord same email account linking merge password redirect_uri_mismatch test account">
+        <h2>Set up Google sign-in</h2>
+        <p>
+          <code>app-starter</code> has Google sign-in built in. It needs an ID and a secret from Google, and you add those to its settings. No code changes.
+        </p>
+        <ol>
+          <li><strong>Name the app.</strong> In the Google Cloud console, open <a href="https://console.cloud.google.com/auth/branding">Google Auth Platform</a> and fill in <strong>Branding</strong>. People see this name when they sign in.</li>
+          <li><strong>Choose who can sign in.</strong> Under <strong>Audience</strong>, <em>Internal</em> allows only your Google Workspace. <em>External</em> allows anyone with a Google account.</li>
+          <li><strong>Create the client.</strong> Under <strong>Clients</strong>, choose <strong>Create client</strong>, then <strong>Web application</strong>. Add these as <strong>Authorized redirect URIs</strong>, with your own address in the second:</li>
+        </ol>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Redirect addresses. They must match exactly</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-google-redirect">Copy</button>
+          </div>
+          <pre><code id="cmd-google-redirect">http://localhost:5173/api/auth/callback/google
+https://app.example.com/api/auth/callback/google</code></pre>
+        </div>
+        <ol start="4">
+          <li><strong>Copy the ID and the secret.</strong> Google shows the secret only once.</li>
+          <li><strong>Add them to the settings file</strong>, inside <code>auth</code>. On your laptop that's <code>config/local.json</code>. On staging, <a href="#change">upload a new version of the settings</a> and the release starts by itself.</li>
+        </ol>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Inside auth</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-google-config">Copy</button>
+          </div>
+          <pre><code id="cmd-google-config">"socialProviders": {
+  "google": {
+    "clientId": "YOUR_ID.apps.googleusercontent.com",
+    "clientSecret": "YOUR_SECRET"
+  }
+}</code></pre>
+        </div>
+        <p>
+          The button appears as soon as the settings are live. Remove the block and it disappears.
+        </p>
+        <p>
+          <strong>A private app can't be opened in a browser</strong>, so nobody can use the button until the app has a public address or a load balancer. If you make it public and chose <em>External</em>, anyone with a Google account can create an account.
+        </p>
+
+        <h3>Add GitHub or another provider</h3>
+        <p>
+          GitHub is built in too. Create an OAuth app in GitHub's developer settings, use a callback address ending in <code>/api/auth/callback/github</code>, and add its block next to Google's:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Inside auth</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-github-config">Copy</button>
+          </div>
+          <pre><code id="cmd-github-config">"socialProviders": {
+  "google": { "clientId": "...", "clientSecret": "..." },
+  "github": { "clientId": "...", "clientSecret": "..." }
+}</code></pre>
+        </div>
+        <p>
+          Many others, such as Discord, GitLab and LinkedIn, need two lines of code first. This adds Discord:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">app-starter: src/config.ts</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-discord">Copy</button>
+          </div>
+          <pre><code id="cmd-discord">const socialProviders = z.strictObject({
+  google: oauthClient.optional(),
+  github: oauthClient.optional(),
+  discord: oauthClient.optional(),   // new
+});
+export const SOCIAL_NAMES = {
+  google: "Google",
+  github: "GitHub",
+  discord: "Discord",                // new. The name on the button
+};</code></pre>
+        </div>
+        <p>
+          A company's own sign-in, such as Okta or Microsoft Entra, needs settings only. The full steps are in <code>config/sign-in.md</code> in the app's repository.
         </p>
       </section>
 
@@ -784,6 +883,9 @@ node release/drill.ts   # watch the release logic handle good and bad versions</
               <tr><td data-label="What you see"><code>SERVING_DRIFT</code></td><td data-label="What to do">Someone changed the service by hand, so the worker stopped. Follow the recovery steps in <code>docs/releases.md</code></td></tr>
               <tr><td data-label="What you see">GitHub can't sign in to Google</td><td data-label="What to do">The workflow commit in <code>build.yml</code> and in <code>bootstrap</code> must match</td></tr>
               <tr><td data-label="What you see">401 or 403 from an app</td><td data-label="What to do">Send a fresh Google identity token, and check that you have the Cloud Run Invoker role</td></tr>
+              <tr><td data-label="What you see">401 that mentions <code>X-Api-Key</code></td><td data-label="What to do">The access key for <code>todo-api</code> is missing or wrong. It's in the app's settings</td></tr>
+              <tr><td data-label="What you see"><code>redirect_uri_mismatch</code> from Google</td><td data-label="What to do">Add the app's exact redirect address to the <a href="#google-sign-in">Google client</a>. Changes can take a few minutes</td></tr>
+              <tr><td data-label="What you see">"Sign-in isn't set up yet"</td><td data-label="What to do">The settings have no provider. <a href="#google-sign-in">Add Google</a></td></tr>
               <tr><td data-label="What you see">404 from <code>/healthz</code></td><td data-label="What to do">Expected from outside, because Google reserves that path</td></tr>
               <tr><td data-label="What you see">The first request is slow</td><td data-label="What to do">The app was idle and had to start. You can keep one copy running, which costs more</td></tr>
               <tr><td data-label="What you see">A Docker build or database stalls locally</td><td data-label="What to do">Your VPN may be blocking Docker's network. Disconnect and try again</td></tr>

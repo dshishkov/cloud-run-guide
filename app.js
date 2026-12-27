@@ -113,15 +113,18 @@ const DIAGRAMS = {
 const AUTH_PROVIDERS = {
   "better-auth": {
     title: "Better Auth, inside the app",
-    desc: "People sign in with an email and password. You can add two-factor codes and other sign-in services.",
+    desc: "People sign in with Google, and you can add GitHub, a company's own login and others. There are no passwords to look after.",
     fit: "Most products",
     accounts: "The app's own database",
-    needs: "A random secret of at least 32 characters, different for each environment",
-    status: "Live on staging, and the default on your laptop",
+    needs: "An ID and secret from Google, and a random secret of at least 32 characters for each environment",
+    status: "In use on staging and on your laptop. Google isn't set up on staging yet",
     config: `"auth": {
   "provider": "better-auth",
   "baseUrl": "https://app.example.com",
-  "secret": "A_NEW_RANDOM_SECRET"
+  "secret": "A_NEW_RANDOM_SECRET",
+  "socialProviders": {
+    "google": { "clientId": "...", "clientSecret": "..." }
+  }
 }`,
   },
   workos: {
@@ -141,7 +144,7 @@ const AUTH_PROVIDERS = {
   },
   iap: {
     title: "Google accounts only",
-    desc: "Google signs people in before they reach the app, so there are no passwords to manage. The feature is called Identity-Aware Proxy.",
+    desc: "Google checks people before they reach the app, and only accounts you allow get in. The feature is called Identity-Aware Proxy.",
     fit: "Internal tools for your own team",
     accounts: "Your Google Workspace",
     needs: "A custom domain and a load balancer, which costs about $18 a month",
