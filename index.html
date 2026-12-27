@@ -887,7 +887,7 @@ gcloud pubsub topics publish "$APP-restore" --project="$PROJECT" --message="$(
         <ol>
           <li><strong>Create the app's limited login</strong> on the new database with SQL, because one made in a dashboard may get full access. Leave the rest empty.</li>
           <li><strong>Stop writes and copy the data</strong> with the commands below.</li>
-          <li><strong>Give the app access.</strong> Run the app's migration, or <code>schema.sql</code> for the APIs, on the new database.</li>
+          <li><strong>Give the app access.</strong> If the provider needs a certificate, add it to your settings file first, but don't upload it yet. Then run the app's migration, or <code>schema.sql</code> for the APIs, on the new database.</li>
           <li><strong>Switch.</strong> <a href="#change">Upload settings</a> with the new address. If the app can't reach its tables, the old version keeps serving.</li>
           <li><strong>Check it</strong>, then delete the copied file. Keep the old database for a few days.</li>
         </ol>
