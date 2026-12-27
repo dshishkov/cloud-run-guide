@@ -728,14 +728,19 @@ gcloud logging read \
         </p>
         <div class="code-block">
           <div class="code-header">
-            <span class="code-label">Download, edit, upload, delete the local copy</span>
+            <span class="code-label">Download and edit</span>
             <button type="button" class="copy-btn" data-copy-target="cmd-setting">Copy</button>
           </div>
-          <pre><code id="cmd-setting">FILE=$(mktemp)
-gcloud secrets versions access latest --secret="$APP-config" --project="$PROJECT" &gt; "$FILE"
-"${EDITOR:-nano}" "$FILE"
-gcloud secrets versions add "$APP-config" --project="$PROJECT" --data-file="$FILE"
-rm "$FILE"</code></pre>
+          <pre><code id="cmd-setting">FILE=$(mktemp) &amp;&amp;
+  gcloud secrets versions access latest --secret="$APP-config" --project="$PROJECT" &gt; "$FILE" &amp;&amp;
+  "${EDITOR:-nano}" "$FILE"</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Upload it, then delete your copy</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-upload">Copy</button>
+          </div>
+          <pre><code id="cmd-upload">gcloud secrets versions add "$APP-config" --project="$PROJECT" --data-file="$FILE" &amp;&amp; rm "$FILE"</code></pre>
         </div>
         <p>
           There's no GitHub job for this kind of release, so check what's live afterwards. If the last upload was rejected, <code>latest</code> is the rejected file, so fix it before you upload again.
@@ -916,14 +921,16 @@ done</code></pre>
 
         <h3>Add a provider's certificate</h3>
         <p>
-          Supabase, DigitalOcean and Aiven sign their own certificates. Download the CA certificate from the provider's dashboard, add it to your settings file, then <a href="#change">upload the settings</a>.
+          Supabase, DigitalOcean and Aiven sign their own certificates. Download the CA certificate from the provider's dashboard. Then <a href="#change">download your settings</a>, run this and upload them.
         </p>
         <div class="code-block">
           <div class="code-header">
             <span class="code-label">Adds the certificate as databaseCaCert</span>
             <button type="button" class="copy-btn" data-copy-target="cmd-pg-cert">Copy</button>
           </div>
-          <pre><code id="cmd-pg-cert">jq --rawfile ca provider-ca.crt '.databaseCaCert = $ca' settings.json &gt; new-settings.json</code></pre>
+          <pre><code id="cmd-pg-cert">NEW=$(mktemp) &amp;&amp;
+  jq --rawfile ca provider-ca.crt '.databaseCaCert = $ca' "$FILE" &gt; "$NEW" &amp;&amp;
+  mv "$NEW" "$FILE"</code></pre>
         </div>
         <p>
           <strong>The apps always check the database's certificate</strong>, whatever the address says. If the check fails, the new version doesn't start and the old one keeps serving.
@@ -935,8 +942,8 @@ done</code></pre>
         </p>
         <ol>
           <li><strong>Create the app's limited login</strong> on the new database with SQL, because one made in a dashboard may get full access. Leave the rest empty.</li>
-          <li><strong>Stop writes and copy the data</strong> with the commands below.</li>
-          <li><strong>Give the app access.</strong> If the provider needs a certificate, add it to your settings file first, but don't upload it yet. Then run the app's migration, or <code>schema.sql</code> for the APIs, on the new database.</li>
+          <li><strong>Stop writes and copy the data</strong> with the commands below. Go on only if they end with <code>Copied</code>.</li>
+          <li><strong>Give the app access.</strong> If the provider needs a certificate, add it to your settings file first, but don't upload it yet. Then run the app's migration, <code>schema.sql</code> for the APIs or <code>npm run db:init</code> for Mastra, on the new database.</li>
           <li><strong>Switch.</strong> <a href="#change">Upload settings</a> with the new address. If the app can't reach its tables, the old version keeps serving.</li>
           <li><strong>Check it</strong>, then delete the copied file. Keep the old database for a few days.</li>
         </ol>
@@ -948,14 +955,31 @@ done</code></pre>
           <pre><code id="cmd-pg-move">OLD_OWNER_URL='postgresql://...?sslmode=verify-full&amp;sslrootcert=system'
 NEW_OWNER_URL='postgresql://...?sslmode=verify-full&amp;sslrootcert=system'
 
-psql "$OLD_OWNER_URL" -c \
-  'REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM app_runtime'
+(
+set -euo pipefail
+
+psql "$OLD_OWNER_URL" -v ON_ERROR_STOP=1 &lt;&lt;'SQL'
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE
+  ON ALL TABLES IN SCHEMA public FROM app_runtime;
+DO $$ BEGIN
+  IF EXISTS (SELECT FROM pg_tables WHERE schemaname = 'public' AND has_table_privilege(
+    'app_runtime', format('%I.%I', schemaname, tablename),
+    'INSERT, UPDATE, DELETE, TRUNCATE'))
+  THEN RAISE EXCEPTION 'app_runtime can still write'; END IF;
+END $$;
+SQL
+
 pg_dump "$OLD_OWNER_URL" --format=custom --schema=public \
   --no-owner --no-privileges --file=app.dump
 pg_restore --list app.dump | grep -v ' SCHEMA ' &gt; app.list
 pg_restore --dbname="$NEW_OWNER_URL" --use-list=app.list \
-  --no-owner --no-privileges --exit-on-error app.dump</code></pre>
+  --no-owner --no-privileges --single-transaction app.dump
+echo "Copied"
+)</code></pre>
         </div>
+        <p>
+          If the copy stops early, the new database is unchanged, but people may be unable to save. Run it again, or run the migration or <code>schema.sql</code> on the old database to let them save.
+        </p>
         <p>
           People keep their accounts and stay signed in. If a provider signs its own certificate, use the path to its file instead of <code>system</code>. Going back and the remaining details are in <code>docs/postgres-providers.md</code> in the infrastructure repository.
         </p>
