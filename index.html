@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Run Kit Documentation</title>
+  <meta name="description" content="Architecture, pluggable authentication, immutable releases, Terraform modules, cost modeling, and operations guide for the Cloud Run starter kit.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2.5' y='3.5' width='19' height='6' rx='1.5' stroke='%230b57d0' stroke-width='2'/%3E%3Crect x='2.5' y='14.5' width='11' height='6' rx='1.5' stroke='%230b57d0' stroke-width='2'/%3E%3Cpath d='M16.5 14.5h5v6h-5z' fill='%230b57d0'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("crk-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="sidebar-nav"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+        </button>
+
+        <a class="wordmark" href="#overview">
+          <svg class="wordmark-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="19" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"></rect>
+            <rect x="2.5" y="14.5" width="11" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"></rect>
+            <path d="M16.5 14.5h5v6h-5z" fill="currentColor"></path>
+            <line x1="8" y1="9.5" x2="8" y2="14.5" stroke="currentColor" stroke-width="1.8"></line>
+            <line x1="19" y1="9.5" x2="19" y2="14.5" stroke="currentColor" stroke-width="1.8"></line>
+          </svg>
+          <span>Cloud Run Kit</span>
+        </a>
+      </div>
+
+      <div class="header-actions">
+        <div class="search-box" id="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+          </svg>
+          <label class="sr-only" for="docs-search">Filter documentation sections</label>
+          <input
+            type="search"
+            id="docs-search"
+            class="search-input"
+            placeholder="Search"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <span class="search-key" aria-hidden="true">/</span>
+          <button type="button" class="search-clear" id="search-clear" aria-label="Clear search">Clear</button>
+        </div>
+
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
+          <svg class="theme-icon" id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+            <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+            <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+          </svg>
+          <svg class="theme-icon" id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-label" id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+
+  <div class="docs-shell">
+    <nav class="sidebar" id="sidebar-nav" aria-label="Documentation chapters">
+      <div class="sidebar-group">
+        <p class="sidebar-group-title">Architecture</p>
+        <ul class="sidebar-list">
+          <li><a class="sidebar-link is-active" href="#overview" data-nav-target="overview">Overview and architecture</a></li>
+          <li><a class="sidebar-link" href="#auth" data-nav-target="auth">Pluggable auth and tenants</a></li>
+          <li><a class="sidebar-link" href="#releases" data-nav-target="releases">Immutable release engine</a></li>
+          <li><a class="sidebar-link" href="#terraform" data-nav-target="terraform">Terraform and Cloud IAP</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <p class="sidebar-group-title">Operations</p>
+        <ul class="sidebar-list">
+          <li><a class="sidebar-link" href="#costs" data-nav-target="costs">Monthly cost estimator</a></li>
+          <li><a class="sidebar-link" href="#quickstart" data-nav-target="quickstart">Quickstart and runbook</a></li>
+          <li><a class="sidebar-link" href="#serving" data-nav-target="serving">Serving this documentation</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="docs-main" id="main-content" tabindex="-1">
+      <div class="search-status" id="search-status" role="status" aria-live="polite">
+        <span id="search-status-text"></span>
+        <button type="button" class="search-reset-btn" id="search-reset-btn">Show all sections</button>
+      </div>
+
+      <div class="empty-search" id="empty-search">
+        <h2>No matching sections</h2>
+        <p>No documentation chapters matched your filter query. Clear the search input to restore all chapters.</p>
+        <button type="button" class="search-reset-btn" id="empty-reset-btn">Reset filter</button>
+      </div>
+
+      <section class="doc-section" id="overview" data-search-terms="overview architecture request path hono trpc react vite cloud run neon postgres release engine home analytics clickhouse diagrams">
+        <h1>Cloud Run starter kit</h1>
+        <p>
+          Build a multi-tenant TypeScript web app locally against Docker Postgres, package the React UI and Hono tRPC API into one container, and ship immutable digests to Google Cloud Run with Terraform, GCS-journaled rollouts, and optional home ClickHouse analytics.
+        </p>
+
+        <div class="workbench" aria-label="Interactive architecture diagrams">
+          <div class="workbench-toolbar">
+            <div class="segmented-control" role="tablist" aria-label="Architecture view">
+              <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-diagram="request">App request path</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-diagram="release">Release engine</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-diagram="analytics">Home analytics</button>
+            </div>
+            <span class="workbench-hint">Select any node to inspect contracts and files</span>
+          </div>
+
+          <div class="diagram-stage">
+            <svg id="arch-svg" class="arch-svg" viewBox="0 0 880 278" role="img" aria-label="Architecture diagram">
+              <defs>
+                <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
+                </marker>
+                <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent)"></path>
+                </marker>
+              </defs>
+              <g id="arch-svg-content"></g>
+            </svg>
+          </div>
+
+          <div class="detail-drawer" id="diagram-detail" aria-live="polite">
+            <div class="detail-header">
+              <h3 class="detail-title" id="detail-title"></h3>
+              <code class="detail-path" id="detail-path"></code>
+            </div>
+            <p class="detail-summary" id="detail-summary"></p>
+            <dl class="detail-meta">
+              <div class="detail-meta-item">
+                <dt>Runtime contract</dt>
+                <dd id="detail-contract"></dd>
+              </div>
+              <div class="detail-meta-item">
+                <dt>IAM and trust boundary</dt>
+                <dd id="detail-boundary"></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <p class="muted-copy">
+          Each directory in the kit (<code>app-template</code>, <code>infrastructure</code>, <code>analytics-infrastructure</code>, <code>neon-labs</code>, and <code>docs-site</code>) can be promoted into its own repository without breaking local workflows or deployment boundaries. To build a new service, copy the closest sample from <code>neon-labs</code> (Hono, tRPC, MCP or Mastra) and follow its <code>DEPLOY.md</code>.
+        </p>
+      </section>
+
+      <section class="doc-section" id="auth" data-search-terms="auth authentication multi-tenancy better-auth iap workos neon jwks jwt cookie csrf origin sec-fetch-site x-organization-id webhook hmac revocations advisory lock">
+        <h2>Pluggable auth and multi-tenancy</h2>
+        <p>
+          Every deployed environment mounts one numbered JSON file at <code>/secrets/config.json</code> validated strictly by Zod at boot before the HTTP server listens. Switch authentication providers per environment by changing <code>auth.provider</code> with zero schema rewrite.
+        </p>
+
+        <div class="workbench" aria-label="Authentication provider explorer">
+          <div class="workbench-toolbar">
+            <div class="segmented-control" role="tablist" aria-label="Authentication provider">
+              <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-auth="better-auth">better-auth</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-auth="iap">iap</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-auth="workos">workos</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-auth="neon">neon</button>
+            </div>
+            <span class="workbench-hint">Strict Zod schema in app-template/src/config.ts</span>
+          </div>
+
+          <div class="auth-panel" id="auth-panel" aria-live="polite">
+            <h3 id="auth-title" style="margin-top: 0;"></h3>
+            <p id="auth-desc"></p>
+
+            <div class="auth-summary-grid">
+              <div>
+                <div class="auth-fact-label">Best fit</div>
+                <div class="auth-fact-value" id="auth-fit"></div>
+              </div>
+              <div>
+                <div class="auth-fact-label">Token and cookie boundary</div>
+                <div class="auth-fact-value" id="auth-boundary"></div>
+              </div>
+              <div>
+                <div class="auth-fact-label">Revocation and org sync</div>
+                <div class="auth-fact-value" id="auth-revocation"></div>
+              </div>
+              <div>
+                <div class="auth-fact-label">Implementation files</div>
+                <div class="auth-fact-value"><code id="auth-files"></code></div>
+              </div>
+            </div>
+
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-label" id="auth-config-label">/secrets/config.json (better-auth)</span>
+                <button type="button" class="copy-btn" data-copy-target="auth-config-code">Copy</button>
+              </div>
+              <pre><code id="auth-config-code"></code></pre>
+            </div>
+          </div>
+        </div>
+
+        <h3>Multi-tenancy and request security invariants</h3>
+        <p>
+          All four auth adapters normalize into one <code>Identity</code> record and flow through the same tenant resolver in <code>app-template/src/tenant.ts</code> and centralized CSRF middleware in <code>app-template/src/app.ts</code>.
+        </p>
+
+        <dl class="invariant-list">
+          <div class="invariant-row">
+            <dt>Composite identity isolation</dt>
+            <dd>
+              <code>app_identities</code> keys every external user by composite primary key <code>(issuer, subject)</code>. Accounts are never auto-linked across issuers by email address, preventing cross-provider account takeover.
+            </dd>
+          </div>
+          <div class="invariant-row">
+            <dt>Advisory-locked provisioning</dt>
+            <dd>
+              <code>resolveActor</code> runs inside a transaction holding <code>pg_advisory_xact_lock(key::bigint)</code>, where the key is the first 64 bits of a SHA-256 over issuer, NUL and subject, computed in Node. Concurrent sign-ins and revocation webhooks serialize cleanly on the same lock so a late login can never recreate a revoked user or membership.
+            </dd>
+          </div>
+          <div class="invariant-row">
+            <dt>Pre-provisioning tombstones</dt>
+            <dd>
+              <code>app_revocations</code> stores durable tombstones keyed by <code>(issuer, subject, external_org_id)</code> (empty string suspends the user globally), and <code>app_revoked_sessions</code> stores revoked WorkOS <code>sid</code> claims before or after first login.
+            </dd>
+          </div>
+          <div class="invariant-row">
+            <dt>Centralized CSRF guard</dt>
+            <dd>
+              When <code>auth.usesCookies</code> is true, <code>isCsrfAllowed</code> enforces positive same-origin proof on unsafe methods (<code>Origin</code> must match <code>allowedOrigins</code> and <code>Sec-Fetch-Site</code> must equal <code>same-origin</code> when sent). Safe methods block cross-site origins while permitting OAuth callbacks protected by cryptographic state cookies.
+            </dd>
+          </div>
+          <div class="invariant-row">
+            <dt>Strict workspace header</dt>
+            <dd>
+              Requests sending <code>X-Organization-Id</code> must supply a valid UUID matching an active membership visible to the current verified session. Unknown, foreign, or revoked external organizations fail closed with HTTP <code>403 Forbidden</code>.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="doc-section" id="releases" data-search-terms="release engine rollback staging main digest wif artifact registry pubsub gcs cas journal state.json startup probe revert restore scaling">
+        <h2>Immutable release engine and rollback</h2>
+        <p>
+          After Terraform bootstraps the initial revision, Terraform leaves the app template and traffic to the release worker. A private release worker (<code>infrastructure/release/engine.mjs</code>) owns every image rollout, Secret Manager config bump, scaling update, and rollback through a CAS-fenced GCS journal.
+        </p>
+
+        <div class="workbench" aria-label="Interactive release lifecycle">
+          <div class="workbench-toolbar">
+            <div class="segmented-control" role="tablist" aria-label="Release stage" id="release-tabs">
+              <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-stage="0">Staging push</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="1">Keyless WIF</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="2">Immutable digest</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="3">GCS CAS journal</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="4">Startup probe</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="5">Auto revert</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="6">Main promotion</button>
+              <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-stage="7">Operator restore</button>
+            </div>
+            <div class="release-controls">
+              <button type="button" class="step-nav-btn" id="release-prev">Previous</button>
+              <button type="button" class="step-nav-btn" id="release-next">Next</button>
+            </div>
+          </div>
+
+          <div class="release-body" aria-live="polite">
+            <div class="release-progress" id="release-progress" aria-hidden="true"></div>
+            <div class="release-grid">
+              <div>
+                <h3 class="release-title" id="release-title"></h3>
+                <p class="release-desc" id="release-desc"></p>
+                <p class="muted-copy" id="release-note" style="margin-bottom: 0;"></p>
+              </div>
+              <dl class="release-state-list" id="release-state-list"></dl>
+            </div>
+          </div>
+        </div>
+
+        <h3>Verify live traffic and restore a prior pin</h3>
+        <p>
+          Check serving traffic and the GCS release journal first, then publish an authorized message to the <code>-restore</code> topic to roll back code or config independently from the last 250 healthy pairs without rebuilding an image.
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Inspect serving traffic, GCS journal, and release events</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-inspect-release">Copy</button>
+          </div>
+          <pre><code id="cmd-inspect-release">gcloud run services describe crm --project="$PROJECT" --region="$REGION" --format='yaml(status.traffic)'
+gcloud storage cat "gs://${PROJECT}-crm-releases/state.json" | jq '{revision,active,seen,last,proof,pending}'
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="crm-releases" AND jsonPayload.event=~"^RELEASE_"' \
+  --project="$PROJECT" --freshness=1h --limit=20</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Instant code digest or config version restore via Pub/Sub</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-restore-release">Copy</button>
+          </div>
+          <pre><code id="cmd-restore-release">RESTORE_TOPIC=$(terraform output -json release_topics | jq -er .restore)
+
+# Roll back to a known-good config version (keeps current image digest)
+jq -cn --arg rev "$CURRENT" --argjson v "$VERSION" \
+  '{app:"crm",environment:"staging",expectedRevision:$rev,version:$v}' \
+  | gcloud pubsub topics publish "$RESTORE_TOPIC" --message="$(cat)"
+
+# Roll back to a known-good image digest (keeps current config version)
+jq -cn --arg rev "$CURRENT" --arg digest "$DIGEST" \
+  '{app:"crm",environment:"staging",expectedRevision:$rev,digest:$digest}' \
+  | gcloud pubsub topics publish "$RESTORE_TOPIC" --message="$(cat)"
+
+# Apply new minInstances and maxInstances after the Terraform apply (keeps both pins)
+jq -cn --arg rev "$CURRENT" \
+  '{app:"crm",environment:"staging",expectedRevision:$rev,applyScaling:true}' \
+  | gcloud pubsub topics publish "$RESTORE_TOPIC" --message="$(cat)"</code></pre>
+        </div>
+
+        <h3>Add a required config key safely</h3>
+        <p>
+          A release changes one image or one config version, so adding a required key in a single step is rejected in either order. First deploy an image that accepts both shapes, with the new key optional or defaulted. Then add the key in Secret Manager for each environment. Require it only after the old shape leaves the rollback window.
+        </p>
+      </section>
+
+      <section class="doc-section" id="terraform" data-search-terms="terraform modules bootstrap web-app release-events ingress-iap cloud iap load balancer tls ssl certificate additional_ssl_certificates rotation">
+        <h2>Terraform modules and opt-in Cloud IAP</h2>
+        <p>
+          Infrastructure splits cleanly between one shared bootstrap root and three reusable modules. Staging and production always target distinct Google Cloud projects and distinct Secret Manager secrets.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Module path</th>
+                <th>Provisions</th>
+                <th>Key guardrails</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>infrastructure/bootstrap</code></td>
+                <td>Shared GCS Terraform state bucket, Artifact Registry repos, required APIs, and GitHub WIF pools.</td>
+                <td>Enables <code>compute.googleapis.com</code> and <code>iap.googleapis.com</code> only when <code>ingress = true</code>; separates staging push identity from production operator IDs.</td>
+              </tr>
+              <tr>
+                <td><code>infrastructure/modules/web-app</code></td>
+                <td>Cloud Run v2 service, least-privilege runtime service account, Secret Manager config secret, and optional worker plus ingress modules. Worker digests are pinned per environment in <code>release/worker-versions.json</code>.</td>
+                <td><code>prevent_destroy = true</code> on service and secret, <code>ignore_changes = [template, traffic]</code> after bootstrap, and blocks <code>public_access = true</code> with IAP.</td>
+              </tr>
+              <tr>
+                <td><code>infrastructure/modules/release-events</code></td>
+                <td><code>-config</code>, <code>-image</code>, and <code>-restore</code> Pub/Sub topics, OIDC push subscriptions, 7-day dead-letter pull, and alert policies.</td>
+                <td>300s ack deadline, 10 to 600s backoff, alerts on <code>CONFIG_VALIDATION_FAILED</code>, <code>RELEASE_FAILED</code>, and dead-letter backlog without leaking secret values.</td>
+              </tr>
+              <tr>
+                <td><code>infrastructure/modules/ingress-iap</code></td>
+                <td>Global static IP, External Application Load Balancer (<code>EXTERNAL_MANAGED</code>), serverless NEG, HTTP 301 redirect, managed TLS cert, and optional Cloud IAP.</td>
+                <td>Zero-secret Google-managed IAP, grants <code>roles/run.invoker</code> to the IAP service agent, and forbids <code>allUsers</code> or <code>allAuthenticatedUsers</code> in <code>iap_members</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Opt-in Cloud IAP and zero-downtime domain rotation</h3>
+        <p>
+          Enabling <code>ingress.iap_enabled = true</code> switches Cloud Run ingress to <code>INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER</code> so direct <code>.run.app</code> traffic is blocked at the network edge. Terraform preconditions reject combining <code>public_access = true</code> with IAP and require at least one explicit principal (<code>user:</code>, <code>group:</code>, <code>domain:</code>, or <code>serviceAccount:</code>).
+        </p>
+        <p>
+          Managed TLS certificates are named <code>${service_name}-cert-${substr(sha256(domain), 0, 8)}</code> with <code>create_before_destroy = true</code>. To migrate to a new custom domain with zero HTTPS downtime, pass the existing certificate self-link in <code>additional_ssl_certificates</code> alongside the new <code>domain</code>, wait until the new managed certificate becomes <code>ACTIVE</code>, then remove <code>additional_ssl_certificates</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Opt-in ingress-iap wiring in environment root</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-tf-iap">Copy</button>
+          </div>
+          <pre><code id="cmd-tf-iap">module "app" {
+  source         = "../../../modules/web-app"
+  app            = jsondecode(file("../app.json"))
+  environment    = "production"
+  shared_project = var.shared_project
+  public_access  = false
+  release        = var.release
+
+  ingress = {
+    domain      = "crm.example.com"
+    iap_enabled = true
+    iap_members = ["domain:example.com"]
+    # Keep the prior cert attached while cutting over to a new domain:
+    additional_ssl_certificates = []
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="costs" data-search-terms="cost estimator pricing budget cloud run neon terraform railway render load balancer iap workos sso scale to zero">
+        <h2>Monthly cost estimator</h2>
+        <p>
+          Compare the Cloud Run, Neon Postgres, and Terraform baseline against Railway and Render across your fleet size, traffic posture, custom HTTPS load balancer, and auth provider.
+        </p>
+
+        <div class="workbench" aria-label="Interactive monthly cost estimator">
+          <div class="cost-controls">
+            <div class="control-group full-span">
+              <div class="control-label-row">
+                <label class="control-label" for="cost-apps">Deployed apps (staging + production each)</label>
+                <span class="control-value" id="cost-apps-value">5 apps</span>
+              </div>
+              <input type="range" id="cost-apps" class="range-slider" min="1" max="15" step="1" value="5">
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Traffic and idle posture</span>
+              <div class="segmented-control" role="tablist" aria-label="Traffic mode">
+                <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-traffic="scale-to-zero">Scale to zero</button>
+                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-traffic="always-on">Always on</button>
+              </div>
+            </div>
+
+            <div class="control-group full-span">
+              <span class="control-label">Auth provider</span>
+              <div class="segmented-control" role="tablist" aria-label="Auth provider pricing">
+                <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-cost-auth="included">better-auth / iap / neon ($0)</button>
+                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-cost-auth="workos-free">WorkOS AuthKit ($0)</button>
+                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-cost-auth="workos-sso">WorkOS + 1 SSO ($125)</button>
+              </div>
+            </div>
+
+            <div class="control-group full-span">
+              <label class="checkbox-row">
+                <input type="checkbox" id="cost-lb">
+                <span>Add optional custom domain, External HTTPS Load Balancer, and Cloud IAP (+$18/mo base forwarding rule on GCP)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="cost-results" aria-live="polite">
+            <div class="cost-bars">
+              <div class="cost-bar-row">
+                <div class="cost-bar-name">
+                  Cloud Run + Neon
+                  <span class="cost-bar-sub" id="cr-subtitle">Terraform kit</span>
+                </div>
+                <div class="cost-bar-track">
+                  <div class="cost-bar-fill is-primary" id="bar-cloudrun" style="width: 30%;"></div>
+                </div>
+                <div class="cost-bar-amount">
+                  <strong id="total-cloudrun">$0</strong>
+                  <span id="perapp-cloudrun">$0 / app</span>
+                </div>
+              </div>
+
+              <div class="cost-bar-row">
+                <div class="cost-bar-name">
+                  Railway
+                  <span class="cost-bar-sub">Pro seat + containers + Postgres</span>
+                </div>
+                <div class="cost-bar-track">
+                  <div class="cost-bar-fill" id="bar-railway" style="width: 60%;"></div>
+                </div>
+                <div class="cost-bar-amount">
+                  <strong id="total-railway">$0</strong>
+                  <span id="perapp-railway">$0 / app</span>
+                </div>
+              </div>
+
+              <div class="cost-bar-row">
+                <div class="cost-bar-name">
+                  Render
+                  <span class="cost-bar-sub">Pro seat + web + Postgres</span>
+                </div>
+                <div class="cost-bar-track">
+                  <div class="cost-bar-fill" id="bar-render" style="width: 90%;"></div>
+                </div>
+                <div class="cost-bar-amount">
+                  <strong id="total-render">$0</strong>
+                  <span id="perapp-render">$0 / app</span>
+                </div>
+              </div>
+            </div>
+
+            <dl class="cost-breakdown">
+              <div class="breakdown-item">
+                <dt>Neon Launch Postgres</dt>
+                <dd id="bd-neon">$0.00</dd>
+              </div>
+              <div class="breakdown-item">
+                <dt>Cloud Run + secrets + images</dt>
+                <dd id="bd-gcp">$0.00</dd>
+              </div>
+              <div class="breakdown-item">
+                <dt>HTTPS LB + Cloud IAP</dt>
+                <dd id="bd-lb">$0.00</dd>
+              </div>
+              <div class="breakdown-item">
+                <dt>Auth provider</dt>
+                <dd id="bd-auth">$0.00</dd>
+              </div>
+            </dl>
+
+            <p class="cost-footnote">
+              Estimates use approximate published list-price ranges in USD per month (Neon Launch at $0.106/CU-hr and $0.35/GB-mo, Cloud Run shared free tier plus request or 1-instance 24/7 compute, optional $18/mo GCP Global External HTTPS LB base rule, WorkOS AuthKit free up to 1M MAU and $125/mo per Enterprise SSO connection). Actual bills vary with traffic spikes, egress, backups, and measured active compute hours.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="quickstart" data-search-terms="quickstart operations runbook make setup bash try.sh db:migrate reconcile-grants check.sh drill.sh local development">
+        <h2>Quickstart and operations runbook</h2>
+        <p>
+          Verify the full stack locally with Docker before touching Google Cloud or Neon. Every command below runs against disposable containers or read-only checks without modifying cloud state.
+        </p>
+
+        <h3>Run the disposable app trial</h3>
+        <p>
+          Starts disposable Postgres, exercises two-user and multi-workspace isolation, builds production assets, and cleans up without opening host ports.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">app-template/</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-try">Copy</button>
+          </div>
+          <pre><code id="cmd-try">bash try.sh</code></pre>
+        </div>
+
+        <h3>Start local development</h3>
+        <p>
+          Creates ignored <code>config/local.json</code> with a generated cookie secret, initializes Postgres tables, runs typecheck plus unit tests plus production build, and starts Vite (port <code>5173</code>) proxying API traffic to Hono (port <code>8787</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">app-template/</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-setup">Copy</button>
+          </div>
+          <pre><code id="cmd-setup">make setup
+make init
+make check
+make dev</code></pre>
+        </div>
+
+        <h3>Apply schema migrations and reconcile runtime grants</h3>
+        <p>
+          Run migrations before deploying code that depends on new tables or columns. Set <code>MIGRATION_DATABASE_URL</code> to a direct owner connection and <code>CONFIG_PATH</code> to the target environment's config. Without <code>MIGRATION_DATABASE_URL</code>, the script uses the database in that config. Include <code>--reconcile-grants</code> whenever running under a least-privilege <code>RUNTIME_ROLE</code> such as <code>app_runtime</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">app-template/</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-migrate">Copy</button>
+          </div>
+          <pre><code id="cmd-migrate">CONFIG_PATH="$CONFIG_FILE" MIGRATION_DATABASE_URL="$DIRECT_OWNER_URL" \
+  RUNTIME_ROLE="app_runtime" \
+  npm run db:migrate -- --apply --reconcile-grants</code></pre>
+        </div>
+
+        <h3>Validate Terraform modules, release worker, and analytics recovery</h3>
+        <p>
+          <code>infrastructure/check.sh</code> checks Terraform formatting, validates and tests every root and module, runs the release engine drill, and executes unit tests. <code>analytics-infrastructure/demo/drill.sh</code> proves Postgres writes continue while ClickHouse is offline and catch up on recovery.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">infrastructure/ and analytics-infrastructure/</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-check">Copy</button>
+          </div>
+          <pre><code id="cmd-check">cd infrastructure && bash check.sh
+cd ../analytics-infrastructure && bash demo/drill.sh</code></pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="serving" data-search-terms="serving documentation serve.mjs cloudflare pages access github pages dockerfile caddyfile cloud run ingress-iap healthz">
+        <h2>Serving this documentation</h2>
+        <p>
+          This documentation site ships as a flat, zero-build directory (<code>index.html</code>, <code>styles.css</code>, <code>app.js</code>) alongside a zero-dependency Node 24 server and a production Caddy container image.
+        </p>
+
+        <div class="serving-list">
+          <div class="serving-item">
+            <div>
+              <span class="serving-name">Local zero-setup</span>
+              <span class="serving-cost">Node 24, $0</span>
+            </div>
+            <p class="serving-desc">
+              Run <code>node serve.mjs</code> in <code>docs-site/</code> and open <code>http://127.0.0.1:4173</code>. Enforces strict <code>path.resolve</code> traversal protection, security headers (<code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: no-referrer</code>, <code>X-Frame-Options: DENY</code>), and <code>GET /healthz</code> returning <code>200 ok</code>.
+            </p>
+          </div>
+
+          <div class="serving-item">
+            <div>
+              <span class="serving-name">Private team docs</span>
+              <span class="serving-cost">Cloudflare Pages + Access, $0</span>
+            </div>
+            <p class="serving-desc">
+              Connect <code>docs-site/</code> directly to Cloudflare Pages with no build command and output directory <code>.</code>, then place a Cloudflare Access policy in front for private team authentication up to 50 seats on the Free plan.
+            </p>
+          </div>
+
+          <div class="serving-item">
+            <div>
+              <span class="serving-name">Public static hosting</span>
+              <span class="serving-cost">GitHub Pages, $0</span>
+            </div>
+            <p class="serving-desc">
+              Publish <code>index.html</code>, <code>styles.css</code>, and <code>app.js</code> from a branch or GitHub Actions workflow artifact. No bundler or Node runtime is required at build time.
+            </p>
+          </div>
+
+          <div class="serving-item">
+            <div>
+              <span class="serving-name">Self-hosted on Cloud Run</span>
+              <span class="serving-cost">Bundled Dockerfile + ingress-iap</span>
+            </div>
+            <p class="serving-desc">
+              Build the bundled <code>Dockerfile</code> (<code>caddy:2-alpine</code> serving <code>/srv</code> on port <code>8080</code> with zstd/gzip compression, security headers, and <code>/healthz</code>) and deploy behind <code>infrastructure/modules/ingress-iap</code> for internal Google Workspace access.
+            </p>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">docs-site/ local server and container build</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-serve">Copy</button>
+          </div>
+          <pre><code id="cmd-serve"># Local zero-dependency preview
+node serve.mjs
+
+# Build and test the production Caddy container on port 8080
+docker build -t cloud-run-kit-docs .
+docker run --rm -p 8080:8080 cloud-run-kit-docs</code></pre>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>Cloud Run starter kit documentation</span>
+        <span>Zero-build static site, Node 24 and Caddy ready</span>
+      </footer>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul class="toc-list">
+        <li><a class="toc-link is-active" href="#overview" data-toc-target="overview">Overview and architecture</a></li>
+        <li><a class="toc-link" href="#auth" data-toc-target="auth">Pluggable auth and tenants</a></li>
+        <li><a class="toc-link" href="#releases" data-toc-target="releases">Immutable release engine</a></li>
+        <li><a class="toc-link" href="#terraform" data-toc-target="terraform">Terraform and Cloud IAP</a></li>
+        <li><a class="toc-link" href="#costs" data-toc-target="costs">Monthly cost estimator</a></li>
+        <li><a class="toc-link" href="#quickstart" data-toc-target="quickstart">Quickstart and runbook</a></li>
+        <li><a class="toc-link" href="#serving" data-toc-target="serving">Serving this documentation</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
