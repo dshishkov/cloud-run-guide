@@ -777,11 +777,22 @@ gcloud pubsub topics publish "$APP-restore" --project="$PROJECT" --message="$(
         </p>
       </section>
 
-      <section class="doc-section" id="new-app" data-search-terms="new app add create service sample template hono trpc mcp mastra agent deploy register workflow smoke_check">
+      <section class="doc-section" id="new-app" data-search-terms="new app add create service sample template choose start cli wizard questions skill agent recommend hono trpc mcp mastra agent deploy register workflow smoke_check">
         <h2>Add a new app</h2>
         <p>
-          Start from whatever is closest to what you're building.
+          Start from whatever is closest to what you're building. Not sure? This asks a few questions and suggests a template, or several if you need them. It only gives advice, so nothing is created.
         </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">cloud-run-infrastructure, needs Node 24</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-start">Copy</button>
+          </div>
+          <pre><code id="cmd-start">node start/cli.ts</code></pre>
+        </div>
+        <p>
+          You can also open the repository in Claude Code or Codex and say what you want to build. The <code>start-app</code> skill asks the same questions, then copies the template if you agree.
+        </p>
+        <h3>The short version</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -789,8 +800,8 @@ gcloud pubsub topics publish "$APP-restore" --project="$PROJECT" --message="$(
             </thead>
             <tbody>
               <tr><td data-label="You're building">A product with a UI and accounts</td><td data-label="Copy"><code>app-starter</code></td></tr>
-              <tr><td data-label="You're building">A simple web API</td><td data-label="Copy">The <code>hono</code> sample</td></tr>
-              <tr><td data-label="You're building">An API for a TypeScript app</td><td data-label="Copy">The <code>trpc</code> sample, or <code>todo-api</code></td></tr>
+              <tr><td data-label="You're building">An API for any language</td><td data-label="Copy">The <code>hono</code> sample</td></tr>
+              <tr><td data-label="You're building">An API for TypeScript programs</td><td data-label="Copy"><code>todo-api</code>, or the barer <code>trpc</code> sample</td></tr>
               <tr><td data-label="You're building">Tools for an AI assistant</td><td data-label="Copy">The <code>mcp</code> sample</td></tr>
               <tr><td data-label="You're building">An AI agent with memory</td><td data-label="Copy">The <code>mastra</code> sample</td></tr>
             </tbody>
