@@ -115,6 +115,7 @@
           <li><a class="sidebar-link" href="#google-sign-in" data-nav-target="google-sign-in">Set up Google sign-in</a></li>
           <li><a class="sidebar-link" href="#change" data-nav-target="change">Change or undo something</a></li>
           <li><a class="sidebar-link" href="#new-app" data-nav-target="new-app">Add a new app</a></li>
+          <li><a class="sidebar-link" href="#postgres" data-nav-target="postgres">Use another Postgres</a></li>
           <li><a class="sidebar-link" href="#maintain" data-nav-target="maintain">Look after the platform</a></li>
           <li><a class="sidebar-link" href="#troubleshooting" data-nav-target="troubleshooting">Fix a problem</a></li>
         </ul>
@@ -833,6 +834,64 @@ gcloud pubsub topics publish "$APP-restore" --project="$PROJECT" --message="$(
         </div>
         <p>
           The commit must match the approved one in <code>bootstrap</code>, or Google refuses the sign-in. Leave out <code>smoke_check</code> if your app doesn't have one yet. The release then confirms that the version is live and says the check was skipped.
+        </p>
+      </section>
+
+      <section class="doc-section" id="postgres" data-search-terms="postgres database provider neon alternative switch swap move migrate planetscale render supabase digitalocean aiven cloud sql rds amazon prisma pg_dump certificate databaseUrl pooling">
+        <h2>Use another Postgres</h2>
+        <p>
+          We use Neon, but the apps only need ordinary Postgres. <strong>Switching usually means changing one setting, <code>databaseUrl</code>.</strong> Terraform and the release worker stay the same.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Provider</th><th>From, per month</th><th>What you change</th><th>Good to know</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Provider">Neon</td><td data-label="From, per month">What we use</td><td data-label="What you change">Nothing</td><td data-label="Good to know">Shuts down when idle, so quiet apps cost little</td></tr>
+              <tr><td data-label="Provider">PlanetScale Postgres</td><td data-label="From, per month">$5</td><td data-label="What you change">The address</td><td data-label="Good to know">Always on, and runs in the same Google region as our apps</td></tr>
+              <tr><td data-label="Provider">Render</td><td data-label="From, per month">$6 plus storage</td><td data-label="What you change">The address</td><td data-label="Good to know">Always on. Pooling needs a paid plan</td></tr>
+              <tr><td data-label="Provider">Supabase</td><td data-label="From, per month">$25</td><td data-label="What you change">The address and a certificate</td><td data-label="Good to know">Use its shared pooler address</td></tr>
+              <tr><td data-label="Provider">DigitalOcean</td><td data-label="From, per month">$15</td><td data-label="What you change">The address and a certificate</td><td data-label="Good to know">Create a connection pool in its dashboard</td></tr>
+              <tr><td data-label="Provider">Aiven</td><td data-label="From, per month">$12, or $75 with pooling</td><td data-label="What you change">The address and a certificate</td><td data-label="Good to know">Can run in our Google region</td></tr>
+              <tr><td data-label="Provider">Google Cloud SQL, Amazon RDS</td><td data-label="From, per month">Not compared</td><td data-label="What you change">Networking too</td><td data-label="Good to know">Our Terraform would need additions, or the database would have to be opened wide</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted-copy">
+          Cheapest paid plans in US dollars, checked in December 2026. Storage and traffic can cost extra. We haven't run the apps on the others, so try staging first.
+        </p>
+        <p>
+          <strong>Stay on Neon if your apps are often idle.</strong> Choose PlanetScale if you want the database always on and close to the apps. Prisma Postgres doesn't fit, because every login has full access and our apps need a limited one.
+        </p>
+
+        <h3>Move an app that has data</h3>
+        <p>
+          People can read but not save while you copy, and signing in won't work.
+        </p>
+        <ol>
+          <li><strong>Create the app's limited login</strong> on the new database with SQL, because one made in a dashboard may get full access. Leave the rest empty.</li>
+          <li><strong>Stop writes and copy the data</strong> with the commands below.</li>
+          <li><strong>Give the app access.</strong> Run the app's migration, or <code>schema.sql</code> for the APIs, on the new database.</li>
+          <li><strong>Switch.</strong> <a href="#change">Upload settings</a> with the new address. If the app can't reach its tables, the old version keeps serving.</li>
+          <li><strong>Check it</strong>, then delete the copied file. Keep the old database for a few days.</li>
+        </ol>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Use the owner login and direct addresses</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-pg-move">Copy</button>
+          </div>
+          <pre><code id="cmd-pg-move">OLD_OWNER_URL='postgresql://...'
+NEW_OWNER_URL='postgresql://...'
+
+psql "$OLD_OWNER_URL" -c \
+  'REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM app_runtime'
+pg_dump "$OLD_OWNER_URL" --format=custom --no-owner --no-privileges \
+  --exclude-schema=neon_auth --file=app.dump
+pg_restore --dbname="$NEW_OWNER_URL" --no-owner --no-privileges --exit-on-error app.dump</code></pre>
+        </div>
+        <p>
+          People keep their accounts and stay signed in. Adding a certificate, going back and the remaining details are in <code>docs/postgres-providers.md</code> in the infrastructure repository.
         </p>
       </section>
 
