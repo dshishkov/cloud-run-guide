@@ -463,7 +463,7 @@
             <div class="control-group full-span">
               <label class="checkbox-row">
                 <input type="checkbox" id="cost-lb">
-                <span>Add a load balancer for a custom domain and Google-only access ($18 a month)</span>
+                <span>Add a load balancer for custom domains and Google-only access ($18 a month, shared by all apps)</span>
               </label>
             </div>
           </div>
@@ -990,7 +990,7 @@ echo "Copied"
         </p>
       </section>
 
-      <section class="doc-section" id="maintain" data-search-terms="maintain platform shared project terraform plan apply bootstrap modules web-app release-events ingress-iap check.sh drill secrets custom domain iap analytics">
+      <section class="doc-section" id="maintain" data-search-terms="maintain platform shared project terraform plan apply bootstrap modules web-app release-events domains load balancer cloud.run check.sh drill secrets custom domain iap analytics">
         <h2>Look after the platform</h2>
         <p>
           Terraform creates each app's service, access and alerts. After the first version, the release worker alone decides which code and settings are live, so a later <code>terraform apply</code> can't undo a release.
@@ -1013,6 +1013,7 @@ node release/drill.ts   # watch the release logic handle good and bad versions</
               <tr><td data-label="Folder"><code>apps</code></td><td data-label="What it does">One folder per app, with its staging and production setup</td></tr>
               <tr><td data-label="Folder"><code>bootstrap</code></td><td data-label="What it does">What all apps share, such as image storage and GitHub's access</td></tr>
               <tr><td data-label="Folder"><code>modules</code></td><td data-label="What it does">The reusable Terraform behind every app</td></tr>
+              <tr><td data-label="Folder"><code>domains</code></td><td data-label="What it does">Custom domains, through one load balancer that all apps share</td></tr>
               <tr><td data-label="Folder"><code>release</code></td><td data-label="What it does">The release worker, in TypeScript with no packages or build step</td></tr>
               <tr><td data-label="Folder"><code>neon-labs</code></td><td data-label="What it does">Sample services to copy</td></tr>
             </tbody>
@@ -1051,7 +1052,7 @@ node release/drill.ts   # watch the release logic handle good and bad versions</
 
         <h3>Ready, but not switched on</h3>
         <p>
-          The repository also includes production folders, a load balancer for custom domains and Google-only access, and a plan for running reports on a home server. None of them has been deployed.
+          The repository also includes production folders, a shared load balancer for custom domains and Google-only access, and a plan for running reports on a home server. The load balancer passed a test on staging and was switched off again. The others have never been deployed.
         </p>
       </section>
 
